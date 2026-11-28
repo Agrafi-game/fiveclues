@@ -343,6 +343,7 @@ body.player .wrap{max-width:1500px;padding:clamp(12px,2.2vw,36px)}
 <script id="bank" type="application/json">{}</script>
 <script>
 'use strict';
+if(/access_token=|[#&]type=(signup|recovery|invite|magiclink)|error_code=/.test(location.hash)&&/^https?:$/.test(location.protocol))location.replace(new URL('admin.html',location.href.split('#')[0]).href);
 const ROOM=location.hash.match(/^#room-([a-z0-9]{10})-([0-2])$/);
 const PLAYER=location.hash.startsWith('#players-')||!!ROOM;
 addEventListener('hashchange',()=>location.reload());
@@ -597,7 +598,7 @@ function question(){const q=Q();if(!q){S.view='board';return board()}
  const rows=q.h.map((h,i)=>{const cur=i===S.level&&!S.closed,open=i<=S.level||S.closed;return clueCard(i,esc(h),(cur?'now':open?'shown':'peek')+(FX.flip===i?' flip':''),cur||S.closed?`<span class="ex">${esc(q.e[i]||'')}</span>`:'')}).join('');
  let panel;
  if(!S.closed){
-  panel=`<div class="secret"><small>🤫 الإجابة · لك وحدك</small><h2>${esc(q.a)}</h2>${q.aliases.length?`<p>أو: ${esc(q.aliases.join('، '))}</p>`:''}</div>
+  panel=`<div class="secret"><small>🤫 الإجابة · لك وحدك</small><h2>${esc(q.a)}</h2>${q.aliases?.length?`<p>أو: ${esc(q.aliases.join('، '))}</p>`:''}</div>
 <button class="btn primary big full" data-act="reveal" ${S.level===4?'disabled':''}>${S.level===4?'آخر تلميح':'التلميح التالي'} <kbd>مسافة</kbd></button>
 <div class="judge">${[0,1].map(i=>`<div class="jrow ${i?'b':'a'} ${S.out[i]?'isout':''}"><button class="btn yes" data-award="${i}" ${S.out[i]?'disabled':''}><span>${S.out[i]?'✗':'✓'} ${esc(S.teams[i])} <kbd>${i+1}</kbd></span><b class="num">+${val}</b></button><button class="btn no" data-wrong="${i}" title="${S.out[i]?'رجّعه للسؤال':'جاوب غلط: يطلع من هذا السؤال'}" aria-label="${esc(S.teams[i])} جاوب غلط">${S.out[i]?'↩':'✗'}</button></div>`).join('')}</div>
 <div class="row center"><button class="link" data-act="none">ما أحد عرفها <kbd>0</kbd></button></div>`;
@@ -774,12 +775,12 @@ if(S.room){S.players.forEach(x=>x.on=false);connectRoom()}
 async function refreshBank(){if(!/^https:/.test(SB))return;
  const get=async p=>{const r=await fetch(SB+'/rest/v1/'+p,{headers:{apikey:SBKEY,Authorization:'Bearer '+SBKEY}});if(!r.ok)throw new Error(r.status);return r.json()};
  try{const cats=(await get('categories?select=name,emoji,world,image_url,sort&active=eq.true&order=sort.asc,name.asc'));let rows=[];
-  for(let o=0;;o+=1000){const r=await get('questions?select=id,cat,answer,hints,explains,image_url,image_source,image_credit,updated_at&active=eq.true&order=id.asc&offset='+o+'&limit=1000');rows=rows.concat(r);if(r.length<1000)break}
+  for(let o=0;;o+=1000){const r=await get('questions?select=id,cat,answer,aliases,hints,explains,image_url,image_source,image_credit,updated_at&active=eq.true&order=id.asc&offset='+o+'&limit=1000');rows=rows.concat(r);if(r.length<1000)break}
   if(!cats.length||!rows.length)return;
-  const sig=rows.length+':'+cats.length+':'+rows.reduce((m,r)=>r.updated_at>m?r.updated_at:m,'')+':'+cats.map(c=>c.name+c.image_url+c.emoji+c.world).join('|').length+':'+cats.reduce((h,c)=>(h*31+[...c.name+c.image_url+c.emoji+c.world].reduce((a,ch)=>a+ch.charCodeAt(0),0))%1e9,7);
+  const sig='a2:'+rows.length+':'+cats.length+':'+rows.reduce((m,r)=>r.updated_at>m?r.updated_at:m,'')+':'+cats.map(c=>c.name+c.image_url+c.emoji+c.world).join('|').length+':'+cats.reduce((h,c)=>(h*31+[...c.name+c.image_url+c.emoji+c.world].reduce((a,ch)=>a+ch.charCodeAt(0),0))%1e9,7);
   if(sig===BANKSIG)return;
   const ok=new Set(cats.map(c=>c.name)),bank={};cats.forEach(c=>bank[c.name]=[]);
-  rows.forEach(r=>{if(ok.has(r.cat)&&Array.isArray(r.hints)&&r.hints.length===5)bank[r.cat].push({id:r.id,cat:r.cat,a:r.answer,h:r.hints,e:Array.isArray(r.explains)&&r.explains.length===5?r.explains:['','','','',''],image:r.image_url||'',imageSource:r.image_source||'',imageCredit:r.image_credit||'',lad:1})});
+  rows.forEach(r=>{if(ok.has(r.cat)&&Array.isArray(r.hints)&&r.hints.length===5)bank[r.cat].push({id:r.id,cat:r.cat,a:r.answer,aliases:Array.isArray(r.aliases)?r.aliases:[],h:r.hints,e:Array.isArray(r.explains)&&r.explains.length===5?r.explains:['','','','',''],image:r.image_url||'',imageSource:r.image_source||'',imageCredit:r.image_credit||'',lad:1})});
   Object.keys(bank).forEach(k=>{if(!bank[k].length)delete bank[k]});
   try{localStorage.setItem(BANKKEY,JSON.stringify({sig,bank,cats}))}catch{return}
   if(['home','cats'].includes(S.view)&&!document.querySelector('dialog[open]')&&document.activeElement?.tagName!=='INPUT'){S.picked=S.picked.filter(c=>bank[c]);put(STORE,S);location.reload()}
