@@ -78,6 +78,7 @@ const patch=(table,query,row)=>api('/rest/v1/'+table+'?'+query,{method:'PATCH',b
 const del=(table,query)=>api('/rest/v1/'+table+'?'+query,{method:'DELETE'});
 const eq=v=>'eq.'+encodeURIComponent(v);
 async function upload(path,blob){await api('/storage/v1/object/images/'+path,{method:'POST',body:blob,raw:true,headers:{'Content-Type':blob.type||'image/jpeg','x-upsert':'true','cache-control':'31536000'}});return SB+'/storage/v1/object/public/images/'+path}
+const safeKey=id=>/^[A-Za-z0-9_-]+$/.test(id)?id:'h'+[...id].reduce((h,c)=>Math.imul(h^c.codePointAt(0),16777619)>>>0,2166136261).toString(16)+id.length.toString(16);
 /* تصغير الصورة قبل الرفع */
 function shrink(file,max=720){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(new Error('تعذّر تحويل الصورة')),'image/jpeg',.86);URL.revokeObjectURL(im.src)};im.onerror=()=>rej(new Error('الملف ليس صورة صالحة'));im.src=URL.createObjectURL(file)})}
 
@@ -155,21 +156,24 @@ function aView(rows){return `<div class="card"><h2 style="margin:0 0 4px">الأ
 <td>${r.user_id===sess.user.id?'':`<div class="row">${r.role==='pending'?`<button class="btn sm primary" data-role="editor" data-u="${r.user_id}">تفعيل</button>`:''}${r.role==='editor'?`<button class="btn sm" data-role="owner" data-u="${r.user_id}">ترقية لمالك</button><button class="btn sm" data-role="pending" data-u="${r.user_id}">إيقاف</button>`:''}${r.role==='owner'?`<button class="btn sm" data-role="editor" data-u="${r.user_id}">تنزيل لمحرّر</button>`:''}<button class="btn sm danger" data-rm="${r.user_id}">حذف</button></div>`}</td></tr>`).join('')}</tbody></table></div>`}
 
 /* الاستيراد */
-function iView(){return `<div class="card"><h2 style="margin:0 0 4px">استيراد بنك الأسئلة</h2><p class="muted" style="margin:0 0 12px">ارفع ملف <span dir="ltr">bank_export.json</span>. يضيف الفئات والأسئلة ويرفع الصور. الأسئلة الموجودة بنفس المعرّف تُستبدل.</p>
+function iView(){return `<div class="card"><h2 style="margin:0 0 4px">استيراد بنك الأسئلة</h2><p class="muted" style="margin:0 0 12px">ارفع ملف <span dir="ltr">bank_export.json</span>. يضيف الفئات والأسئلة ويرفع الصور، ويكمل صور الأسئلة الموجودة اللي بلا صورة.</p>
 <label><input type="checkbox" id="iKeep" checked> لا تستبدل الأسئلة الموجودة (أضف الجديد فقط)</label>
 <input type="file" id="iFile" accept=".json,application/json" style="margin:10px 0"><div class="row"><button class="btn primary" id="iGo">ابدأ الاستيراد</button><span id="iMsg" class="muted"></span></div><progress id="iBar" value="0" max="1" hidden style="margin-top:12px"></progress></div>`}
 async function runImport(){const f=$('#iFile').files[0];if(!f){toast('اختر الملف أولًا');return}const msg=$('#iMsg'),bar=$('#iBar'),btn=$('#iGo');btn.disabled=true;bar.hidden=false;
  try{msg.textContent='قراءة الملف…';const data=JSON.parse(await f.text());if(!Array.isArray(data.categories)||!Array.isArray(data.questions))throw new Error('صيغة الملف غير صحيحة');
-  let list=data.questions;
-  if($('#iKeep').checked){const have=new Set();for(let o=0;;o+=1000){const r=await q('questions','select=id&order=id&offset='+o+'&limit=1000');r.forEach(x=>have.add(x.id));if(r.length<1000)break}list=list.filter(x=>!have.has(x.id));
+  let list=data.questions,fix=[];
+  if($('#iKeep').checked){const have=new Map();for(let o=0;;o+=1000){const r=await q('questions','select=id,image_url&order=id&offset='+o+'&limit=1000');r.forEach(x=>have.set(x.id,x.image_url));if(r.length<1000)break}
+   fix=list.filter(x=>have.get(x.id)===''&&/^data:image\//.test(x.image||''));list=list.filter(x=>!have.has(x.id));
    const hc=new Set(cats.map(c=>c.name));const nc=data.categories.filter(c=>!hc.has(c.name));if(nc.length)await upsert('categories',nc.map(c=>({name:c.name,emoji:c.emoji||'',world:c.world||'',sort:c.sort||0})))}
   else await upsert('categories',data.categories.map(c=>({name:c.name,emoji:c.emoji||'',world:c.world||'',sort:c.sort||0})));
   bar.max=list.length||1;let done=0,fail=0;const rows=[];
-  const one=async x=>{let image_url='';if(/^data:image\//.test(x.image||'')){try{const b=await (await fetch(x.image)).blob();image_url=await upload('q/'+x.id+'.'+(b.type.split('/')[1]||'jpg').replace('jpeg','jpg'),b)}catch{fail++}}else if(/^https:\/\//.test(x.image||''))image_url=x.image;
+  const one=async x=>{let image_url='';if(/^data:image\//.test(x.image||'')){try{const b=await (await fetch(x.image)).blob();image_url=await upload('q/'+safeKey(x.id)+'.'+(b.type.split('/')[1]||'jpg').replace('jpeg','jpg'),b)}catch{fail++}}else if(/^https:\/\//.test(x.image||''))image_url=x.image;
    rows.push({id:x.id,cat:x.cat,answer:x.a,hints:x.h,explains:x.e||[],image_url,image_source:x.imageSource||x.source||'',image_credit:x.imageCredit||''});bar.value=++done;msg.textContent=`رفع الصور ${done} / ${list.length}`};
   let i=0;await Promise.all(Array.from({length:6},async()=>{while(i<list.length)await one(list[i++])}));
   for(let k=0;k<rows.length;k+=100){msg.textContent=`حفظ الأسئلة ${Math.min(k+100,rows.length)} / ${rows.length}`;await upsert('questions',rows.slice(k,k+100))}
-  msg.textContent=`تم: ${rows.length} سؤال${fail?' · صور تعذّر رفعها: '+fail:''}`;await loadCats();toast('اكتمل الاستيراد')}
+  let fixed=0;bar.max=fix.length||1;bar.value=0;let j=0;
+  await Promise.all(Array.from({length:6},async()=>{while(j<fix.length){const x=fix[j++];try{const b=await (await fetch(x.image)).blob();const u=await upload('q/'+safeKey(x.id)+'.'+(b.type.split('/')[1]||'jpg').replace('jpeg','jpg'),b);await patch('questions','id='+eq(x.id),{image_url:u,image_source:x.imageSource||x.source||'',image_credit:x.imageCredit||''});fixed++}catch{fail++}bar.value=fixed+fail;msg.textContent=`إكمال الصور الناقصة ${fixed} / ${fix.length}`}}));
+  msg.textContent=`تم: ${rows.length} سؤال جديد${fixed?' · صور ناقصة اكتملت: '+fixed:''}${fail?' · صور تعذّر رفعها: '+fail:''}`;await loadCats();toast('اكتمل الاستيراد')}
  catch(e){msg.textContent='خطأ: '+e.message}finally{btn.disabled=false}}
 
 /* ───── الأحداث ───── */
@@ -190,7 +194,7 @@ app.addEventListener('change',e=>{if(e.target.id==='catSel'){curCat=e.target.val
 app.addEventListener('input',e=>{if(e.target.id==='srch'){search=e.target.value;$('#qlist').innerHTML=qListHTML()}if(e.target.dataset.h!==undefined||e.target.id==='qAns')warn()});
 app.addEventListener('submit',async e=>{if(e.target.id!=='qf')return;e.preventDefault();const btn=e.target.querySelector('.btn.primary');btn.disabled=true;
  try{const hints=[...document.querySelectorAll('[data-h]')].map(i=>i.value.trim()),explains=[...document.querySelectorAll('[data-e]')].map(i=>i.value.trim());
-  let image_url=cur.image_url;const f=$('#qFile').files[0];if(f)image_url=await upload('q/'+cur.id+'-'+Date.now().toString(36)+'.jpg',await shrink(f));
+  let image_url=cur.image_url;const f=$('#qFile').files[0];if(f)image_url=await upload('q/'+safeKey(cur.id)+'-'+Date.now().toString(36)+'.jpg',await shrink(f));
   const row={id:cur.id,cat:$('#qCat').value,answer:$('#qAns').value.trim(),hints,explains,image_url,image_source:$('#qSrc').value.trim(),image_credit:$('#qCred').value.trim(),active:$('#qActive').checked};
   await upsert('questions',[row]);cur={...row};toast('حُفظ السؤال');await loadQs();$('#qlist').innerHTML=qListHTML();$('#ed').innerHTML=edHTML();warn()}
  catch(err){toast(err.message)}finally{btn.disabled=false}});
