@@ -133,7 +133,8 @@ ${RUNG.map((r,i)=>`<div class="hint l${r[1]}"><div class="pt">${r[1]}</div><div>
 function warn(){const a=$('#qAns')?.value.trim()||'';document.querySelectorAll('[data-h]').forEach(inp=>{const v=inp.value.trim(),w=[];const n=v?v.split(/\s+/).length:0;if(n>10)w.push(n+' كلمات (الأفضل 8 أو أقل)');if(a&&v.includes(a))w.push('التلميح يحتوي الإجابة');document.querySelector(`[data-w="${inp.dataset.h}"]`).textContent=w.join(' · ')})}
 
 /* الفئات */
-function cView(){return `<div class="card"><div class="row" style="margin-bottom:12px"><h2 style="margin:0" class="grow">الفئات (${cats.length})</h2><button class="btn sm primary" data-newc>+ فئة</button></div>
+function cView(){return `<div class="card"><div class="row" style="margin-bottom:12px"><h2 style="margin:0" class="grow">الفئات (${cats.length})</h2><label class="btn sm" style="margin:0">⬆ صور دفعة واحدة<input type="file" id="cBulk" accept="image/*" multiple hidden></label><button class="btn sm primary" data-newc>+ فئة</button></div>
+<p class="muted" style="margin:-4px 0 12px">للرفع دفعة واحدة: سمِّ كل ملف باسم الفئة تمامًا (مثل «الحيوانات.jpg»). الفئات بلا صورة: ${cats.filter(c=>!c.image_url).length}</p>
 <div class="catgrid">${cats.map(c=>`<button data-c="${esc(c.name)}" class="${c.active?'':'off'}">${c.image_url?`<img src="${esc(c.image_url)}" alt="" loading="lazy">`:`<span class="ph">${esc(c.emoji)||'🗂️'}</span>`}<span>${esc(c.name)}</span><small class="muted">${esc(c.world)}</small></button>`).join('')}</div></div>`}
 function catDlg(c){const d=$('#dlg'),isNew=!c;c=c||{name:'',emoji:'',world:'',image_url:'',sort:cats.length+1,active:true};const worlds=[...new Set(cats.map(x=>x.world).filter(Boolean))];
  d.innerHTML=`<form id="cf"><h2 style="margin:0">${isNew?'فئة جديدة':'تعديل الفئة'}</h2>
@@ -192,7 +193,10 @@ app.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)
   if(d.rm){if(!confirm('تحذف هذا الأدمن من اللوحة؟'))return;await del('admins','user_id='+eq(d.rm));render();return}
   if(b.id==='iGo'){runImport();return}
  }catch(err){toast(err.message)}});
-app.addEventListener('change',e=>{if(e.target.id==='catSel'){curCat=e.target.value;cur=null;search='';render()}
+app.addEventListener('change',async e=>{if(e.target.id==='cBulk'){const files=[...e.target.files];let ok=0,miss=[];
+  for(const f of files){const name=f.name.replace(/\.[^.]+$/,'').normalize('NFC').trim(),c=cats.find(x=>x.name.normalize('NFC')===name);if(!c){miss.push(f.name);continue}
+   try{toast(`رفع ${ok+1} / ${files.length}`);const u=await upload('c/'+Date.now().toString(36)+ok+'.jpg',await shrink(f,900));await patch('categories','name='+eq(c.name),{image_url:u});ok++}catch(err){miss.push(f.name)}}
+  await loadCats();render();toast(`تم رفع ${ok} صورة`+(miss.length?` · لم تُطابق: ${miss.slice(0,3).join('، ')}${miss.length>3?'…':''}`:''));return}if(e.target.id==='catSel'){curCat=e.target.value;cur=null;search='';render()}
  if(e.target.id==='qFile'){const f=e.target.files[0];if(f){const u=URL.createObjectURL(f),o=$('#qImg');o.outerHTML=`<img id="qImg" src="${u}" alt="">`}}});
 app.addEventListener('input',e=>{if(e.target.id==='srch'){search=e.target.value;$('#qlist').innerHTML=qListHTML()}if(e.target.dataset.h!==undefined||e.target.id==='qAns')warn()});
 app.addEventListener('submit',async e=>{if(e.target.id!=='qf')return;e.preventDefault();const btn=e.target.querySelector('.btn.primary');btn.disabled=true;
