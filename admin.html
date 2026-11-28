@@ -86,23 +86,23 @@ function shrink(file,max=720){return new Promise((res,rej)=>{const im=new Image(
 /* ───── الدخول ───── */
 let me=null,tab='q',cats=[],curCat='',qs=[],cur=null,search='';
 function loginView(mode='in',msg=''){$('#out').hidden=true;$('#who').textContent='';
- app.innerHTML=`<form class="card login" id="lf"><h2 style="margin:0 0 6px">${mode==='in'?'تسجيل الدخول':'حساب أدمن جديد'}</h2>
-<p class="muted" style="margin:0">${mode==='in'?'للأدمنز فقط.':'بعد التسجيل ينتظر حسابك موافقة المالك.'}</p>${msg?`<p><b>${esc(msg)}</b></p>`:''}
+ app.innerHTML=`<form class="card login" id="lf"><h2 style="margin:0 0 6px">${mode==='in'?'تسجيل الدخول':'تفعيل الدعوة'}</h2>
+<p class="muted" style="margin:0">${mode==='in'?'للأدمنز فقط. الحسابات تُضاف بدعوة من المالك.':'اكتب الإيميل اللي دعاك به المالك واختر كلمة سر لحسابك.'}</p>${msg?`<p><b>${esc(msg)}</b></p>`:''}
 ${mode==='up'?'<label>الاسم</label><input type="text" id="nm" maxlength="40" required>':''}
 <label>الإيميل</label><input type="email" id="em" required autocomplete="username">
 <label>كلمة السر</label><input type="password" id="pw" required minlength="8" autocomplete="${mode==='in'?'current-password':'new-password'}">
-<div class="row" style="margin-top:16px"><button class="btn primary grow">${mode==='in'?'دخول':'إنشاء الحساب'}</button><button type="button" class="btn" id="sw">${mode==='in'?'حساب جديد':'عندي حساب'}</button></div></form>`;
- $('#sw').onclick=()=>loginView(mode==='in'?'up':'in');
+<div class="row" style="margin-top:16px"><button class="btn primary grow">${mode==='in'?'دخول':'تفعيل الحساب'}</button>${mode==='up'?'<button type="button" class="btn" id="sw">عندي حساب</button>':''}</div></form>`;
+ if($('#sw'))$('#sw').onclick=()=>{history.replaceState(null,'',location.pathname);loginView('in')};
  $('#lf').onsubmit=async e=>{e.preventDefault();const email=$('#em').value.trim(),password=$('#pw').value;
   try{if(mode==='in'){keep(await auth('token?grant_type=password',{email,password}));start()}
-   else{const j=await auth('signup',{email,password,data:{name:$('#nm').value.trim()}});if(j.access_token){keep(j);start()}else loginView('in','تم إنشاء الحساب. افتح رسالة التأكيد في إيميلك ثم سجّل الدخول.')}}
-  catch(err){toast(err.message)}}}
+   else{const j=await auth('signup',{email,password,data:{name:$('#nm').value.trim()}});if(j.access_token){keep(j);start()}else{history.replaceState(null,'',location.pathname);loginView('in','تم تفعيل الدعوة. افتح رسالة التأكيد في إيميلك ثم سجّل الدخول.')}}}
+  catch(err){toast(/not invited|Database error/i.test(err.message)?'هذا الإيميل غير مدعو. اطلب دعوة من مالك اللوحة.':/already registered/i.test(err.message)?'هذا الإيميل له حساب. سجّل الدخول.':err.message)}}}
 $('#out').onclick=async()=>{try{await api('/auth/v1/logout',{method:'POST'})}catch{}keep(null);loginView()};
 
-async function start(){if(!sess){loginView();return}
+async function start(){if(!sess){loginView(location.hash==='#invite'?'up':'in');return}
  try{const u=sess.user,rows=await q('admins','user_id='+eq(u.id)+'&select=*');me=rows[0]||{role:'pending',email:u.email}}catch(e){keep(null);loginView('in','انتهت الجلسة، سجّل الدخول من جديد.');return}
- $('#out').hidden=false;$('#who').textContent=(me.name||me.email)+' · '+({owner:'مالك',editor:'محرّر',pending:'بانتظار الموافقة'}[me.role]);
- if(me.role==='pending'){app.innerHTML=`<div class="card login center"><h2>حسابك بانتظار الموافقة</h2><p class="muted">اطلب من مالك اللوحة أن يفعّل حسابك من تبويب «الأدمنز»، ثم حدّث الصفحة.</p></div>`;return}
+ $('#out').hidden=false;$('#who').textContent=(me.name||me.email)+' · '+({owner:'مالك',editor:'محرّر',pending:'موقوف'}[me.role]);
+ if(me.role==='pending'){app.innerHTML=`<div class="card login center"><h2>الحساب موقوف</h2><p class="muted">حسابك موقوف حاليًا. اطلب من مالك اللوحة تفعيله من تبويب «الأدمنز».</p></div>`;return}
  await loadCats();render()}
 async function loadCats(){cats=await q('categories','select=*&order=sort.asc,name.asc');if(!curCat||!cats.some(c=>c.name===curCat))curCat=cats[0]?.name||''}
 async function loadQs(){qs=curCat?await q('questions','cat='+eq(curCat)+'&select=*&order=answer.asc'):[]}
@@ -112,7 +112,7 @@ const TABS=[['q','الأسئلة والتلميحات'],['c','الفئات'],['a
 async function render(){const tabs=`<div class="tabs">${TABS.filter(t=>t[0]!=='a'&&t[0]!=='i'||me.role==='owner').map(t=>`<button class="btn sm ${tab===t[0]?'on':''}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div>`;
  if(tab==='q'){await loadQs();app.innerHTML=tabs+qView()}
  else if(tab==='c'){app.innerHTML=tabs+cView()}
- else if(tab==='a'){const rows=await q('admins','select=*&order=created_at.asc');app.innerHTML=tabs+aView(rows)}
+ else if(tab==='a'){const rows=await q('admins','select=*&order=created_at.asc'),inv=await q('invites','select=*&order=created_at.asc');app.innerHTML=tabs+aView(rows,inv)}
  else app.innerHTML=tabs+iView()}
 const thumb=(u,e='🖼️')=>u?`<img src="${esc(u)}" alt="" loading="lazy">`:`<span class="ph">${e}</span>`;
 
@@ -154,8 +154,12 @@ function catDlg(c){const d=$('#dlg'),isNew=!c;c=c||{name:'',emoji:'',world:'',im
    d.close();if(curCat===c.name)curCat=name;await loadCats();render();toast('حُفظت الفئة')}catch(err){toast(err.message)}}}
 
 /* الأدمنز */
-function aView(rows){return `<div class="card"><h2 style="margin:0 0 4px">الأدمنز</h2><p class="muted" style="margin:0 0 10px">الأدمن الجديد يفتح هذه الصفحة ويضغط «حساب جديد»، ثم تفعّله من هنا.</p>
-<table><thead><tr><th>الاسم</th><th>الإيميل</th><th>الدور</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)||'—'}</td><td dir="ltr" style="text-align:right">${esc(r.email)}</td><td><span class="pill ${r.role}">${{owner:'مالك',editor:'محرّر',pending:'بانتظار الموافقة'}[r.role]}</span></td>
+function aView(rows,inv){const link=location.origin+location.pathname+'#invite';return `<div class="card" style="margin-bottom:14px"><h2 style="margin:0 0 4px">دعوة أدمن جديد</h2><p class="muted" style="margin:0 0 10px">لا أحد يقدر ينشئ حسابًا إلا من تدعوه هنا. أضف إيميله، ثم أرسل له رابط التفعيل ليختار كلمة سرّه.</p>
+<form id="invf" class="row"><input type="email" id="invE" class="grow" placeholder="إيميل الأدمن" required><input type="text" id="invN" class="grow" placeholder="الاسم (اختياري)" maxlength="40"><select id="invR" style="width:auto"><option value="editor">محرّر</option><option value="owner">مالك</option></select><button class="btn primary">دعوة</button></form>
+<div class="row" style="margin-top:12px"><input type="text" readonly value="${esc(link)}" class="grow" dir="ltr" style="text-align:left;font-size:14px" onfocus="this.select()"><button type="button" class="btn sm" data-copy="${esc(link)}">نسخ رابط التفعيل</button></div>
+${inv.length?`<h3 style="margin:16px 0 6px">دعوات لم تُفعَّل بعد (${inv.length})</h3><table><tbody>${inv.map(r=>`<tr><td>${esc(r.name)||'—'}</td><td dir="ltr" style="text-align:right">${esc(r.email)}</td><td><span class="pill ${r.role}">${r.role==='owner'?'مالك':'محرّر'}</span></td><td><button class="btn sm danger" data-uninv="${esc(r.email)}">إلغاء الدعوة</button></td></tr>`).join('')}</tbody></table>`:''}</div>
+<div class="card"><h2 style="margin:0 0 10px">الأدمنز الحاليون</h2>
+<table><thead><tr><th>الاسم</th><th>الإيميل</th><th>الدور</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)||'—'}</td><td dir="ltr" style="text-align:right">${esc(r.email)}</td><td><span class="pill ${r.role}">${{owner:'مالك',editor:'محرّر',pending:'موقوف'}[r.role]}</span></td>
 <td>${r.user_id===sess.user.id?'':`<div class="row">${r.role==='pending'?`<button class="btn sm primary" data-role="editor" data-u="${r.user_id}">تفعيل</button>`:''}${r.role==='editor'?`<button class="btn sm" data-role="owner" data-u="${r.user_id}">ترقية لمالك</button><button class="btn sm" data-role="pending" data-u="${r.user_id}">إيقاف</button>`:''}${r.role==='owner'?`<button class="btn sm" data-role="editor" data-u="${r.user_id}">تنزيل لمحرّر</button>`:''}<button class="btn sm danger" data-rm="${r.user_id}">حذف</button></div>`}</td></tr>`).join('')}</tbody></table></div>`}
 
 /* الاستيراد */
@@ -191,6 +195,8 @@ app.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)
   if(d.c){catDlg(cats.find(c=>c.name===d.c));return}
   if('newc' in d){catDlg(null);return}
   if(d.role){await patch('admins','user_id='+eq(d.u),{role:d.role});toast('تم التحديث');render();return}
+  if(d.copy){try{await navigator.clipboard.writeText(d.copy)}catch{}toast('انتسخ الرابط');return}
+  if(d.uninv){await del('invites','email='+eq(d.uninv));toast('أُلغيت الدعوة');render();return}
   if(d.rm){if(!confirm('تحذف هذا الأدمن من اللوحة؟'))return;await del('admins','user_id='+eq(d.rm));render();return}
   if(b.id==='iGo'){runImport();return}
  }catch(err){toast(err.message)}});
@@ -200,7 +206,8 @@ app.addEventListener('change',async e=>{if(e.target.id==='cBulk'){const files=[.
   await loadCats();render();toast(`تم رفع ${ok} صورة`+(miss.length?` · لم تُطابق: ${miss.slice(0,3).join('، ')}${miss.length>3?'…':''}`:''));return}if(e.target.id==='catSel'){curCat=e.target.value;cur=null;search='';render()}
  if(e.target.id==='qFile'){const f=e.target.files[0];if(f){const u=URL.createObjectURL(f),o=$('#qImg');o.outerHTML=`<img id="qImg" src="${u}" alt="">`}}});
 app.addEventListener('input',e=>{if(e.target.id==='srch'){search=e.target.value;$('#qlist').innerHTML=qListHTML()}if(e.target.dataset.h!==undefined||e.target.id==='qAns')warn()});
-app.addEventListener('submit',async e=>{if(e.target.id!=='qf')return;e.preventDefault();const btn=e.target.querySelector('.btn.primary');btn.disabled=true;
+app.addEventListener('submit',async e=>{if(e.target.id==='invf'){e.preventDefault();const email=$('#invE').value.trim().toLowerCase();try{await upsert('invites',[{email,name:$('#invN').value.trim(),role:$('#invR').value}]);toast('تمت الدعوة. أرسل له رابط التفعيل.');render()}catch(err){toast(err.message)}return}
+ if(e.target.id!=='qf')return;e.preventDefault();const btn=e.target.querySelector('.btn.primary');btn.disabled=true;
  try{const hints=[...document.querySelectorAll('[data-h]')].map(i=>i.value.trim()),explains=[...document.querySelectorAll('[data-e]')].map(i=>i.value.trim());
   let image_url=cur.image_url;const f=$('#qFile').files[0];if(f)image_url=await upload('q/'+safeKey(cur.id)+'-'+Date.now().toString(36)+'.jpg',await shrink(f));
   const row={id:cur.id,cat:$('#qCat').value,answer:$('#qAns').value.trim(),aliases:$('#qAli').value.split(/[،,]/).map(v=>v.trim()).filter(Boolean),hints,explains,image_url,image_source:$('#qSrc').value.trim(),image_credit:$('#qCred').value.trim(),active:$('#qActive').checked};
