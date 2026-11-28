@@ -124,6 +124,7 @@ function qView(){return `<div class="split"><div class="card"><label style="marg
 const qListHTML=()=>qList().map(x=>`<button data-q="${esc(x.id)}" class="${cur?.id===x.id?'on':''} ${x.active?'':'off'}">${thumb(x.image_url,'❓')}<span>${esc(x.answer)}</span></button>`).join('')||'<p class="muted center">لا نتائج</p>';
 function edHTML(){const x=cur;return `<form id="qf"><div class="row"><h2 style="margin:0" class="grow">${x._new?'سؤال جديد':'تعديل السؤال'}</h2><label style="margin:0"><input type="checkbox" id="qActive" ${x.active?'checked':''}> مفعّل في اللعبة</label></div>
 <label>الإجابة</label><input type="text" id="qAns" value="${esc(x.answer)}" maxlength="80" required>
+<label>إجابات بديلة مقبولة <small class="muted">(افصل بينها بفاصلة)</small></label><input type="text" id="qAli" value="${esc((x.aliases||[]).join('، '))}" maxlength="200">
 <label>الفئة</label><select id="qCat">${cats.map(c=>`<option ${c.name===x.cat?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
 <label>صورة الإجابة</label><div class="imgbox">${x.image_url?`<img id="qImg" src="${esc(x.image_url)}" alt="">`:'<span class="ph" id="qImg">🖼️</span>'}<div class="grow"><input type="file" id="qFile" accept="image/*"><input type="text" id="qSrc" placeholder="رابط مصدر الصورة (اختياري)" value="${esc(x.image_source)}" style="margin-top:6px"><input type="text" id="qCred" placeholder="صاحب الحقوق (اختياري)" value="${esc(x.image_credit)}" style="margin-top:6px"></div></div>
 <h3 style="margin:18px 0 8px">التلميحات: من الأصعب إلى الأسهل</h3>
@@ -161,14 +162,16 @@ function iView(){return `<div class="card"><h2 style="margin:0 0 4px">استير
 <input type="file" id="iFile" accept=".json,application/json" style="margin:10px 0"><div class="row"><button class="btn primary" id="iGo">ابدأ الاستيراد</button><span id="iMsg" class="muted"></span></div><progress id="iBar" value="0" max="1" hidden style="margin-top:12px"></progress></div>`}
 async function runImport(){const f=$('#iFile').files[0];if(!f){toast('اختر الملف أولًا');return}const msg=$('#iMsg'),bar=$('#iBar'),btn=$('#iGo');btn.disabled=true;bar.hidden=false;
  try{msg.textContent='قراءة الملف…';const data=JSON.parse(await f.text());if(!Array.isArray(data.categories)||!Array.isArray(data.questions))throw new Error('صيغة الملف غير صحيحة');
-  let list=data.questions,fix=[];
-  if($('#iKeep').checked){const have=new Map();for(let o=0;;o+=1000){const r=await q('questions','select=id,image_url&order=id&offset='+o+'&limit=1000');r.forEach(x=>have.set(x.id,x.image_url));if(r.length<1000)break}
-   fix=list.filter(x=>have.get(x.id)===''&&/^data:image\//.test(x.image||''));list=list.filter(x=>!have.has(x.id));
+  let list=data.questions,fix=[];const noAli=new Set();
+  if($('#iKeep').checked){const have=new Map();for(let o=0;;o+=1000){const r=await q('questions','select=id,image_url,aliases&order=id&offset='+o+'&limit=1000');r.forEach(x=>{have.set(x.id,x.image_url);if(!(x.aliases||[]).length)noAli.add(x.id)});if(r.length<1000)break}
+   fix=list.filter(x=>have.get(x.id)===''&&/^data:image\//.test(x.image||''));
+   const ali=list.filter(x=>noAli.has(x.id)&&(x.aliases||[]).length);list=list.filter(x=>!have.has(x.id));
+   let a=0,ad=0;bar.max=ali.length||1;await Promise.all(Array.from({length:8},async()=>{while(a<ali.length){const x=ali[a++];try{await patch('questions','id='+eq(x.id),{aliases:x.aliases})}catch{}bar.value=++ad;msg.textContent=`إكمال الإجابات البديلة ${ad} / ${ali.length}`}}));
    const hc=new Set(cats.map(c=>c.name));const nc=data.categories.filter(c=>!hc.has(c.name));if(nc.length)await upsert('categories',nc.map(c=>({name:c.name,emoji:c.emoji||'',world:c.world||'',sort:c.sort||0})))}
   else await upsert('categories',data.categories.map(c=>({name:c.name,emoji:c.emoji||'',world:c.world||'',sort:c.sort||0})));
   bar.max=list.length||1;let done=0,fail=0;const rows=[];
   const one=async x=>{let image_url='';if(/^data:image\//.test(x.image||'')){try{const b=await (await fetch(x.image)).blob();image_url=await upload('q/'+safeKey(x.id)+'.'+(b.type.split('/')[1]||'jpg').replace('jpeg','jpg'),b)}catch{fail++}}else if(/^https:\/\//.test(x.image||''))image_url=x.image;
-   rows.push({id:x.id,cat:x.cat,answer:x.a,hints:x.h,explains:x.e||[],image_url,image_source:x.imageSource||x.source||'',image_credit:x.imageCredit||''});bar.value=++done;msg.textContent=`رفع الصور ${done} / ${list.length}`};
+   rows.push({id:x.id,cat:x.cat,answer:x.a,aliases:x.aliases||[],hints:x.h,explains:x.e||[],image_url,image_source:x.imageSource||x.source||'',image_credit:x.imageCredit||''});bar.value=++done;msg.textContent=`رفع الصور ${done} / ${list.length}`};
   let i=0;await Promise.all(Array.from({length:6},async()=>{while(i<list.length)await one(list[i++])}));
   for(let k=0;k<rows.length;k+=100){msg.textContent=`حفظ الأسئلة ${Math.min(k+100,rows.length)} / ${rows.length}`;await upsert('questions',rows.slice(k,k+100))}
   let fixed=0;bar.max=fix.length||1;bar.value=0;let j=0;
@@ -181,7 +184,7 @@ app.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)
  try{
   if(d.tab){tab=d.tab;cur=null;render();return}
   if(d.q){cur={...qs.find(x=>x.id===d.q)};$('#ed').innerHTML=edHTML();$('#qlist').innerHTML=qListHTML();warn();return}
-  if('new' in d){cur={_new:true,id:'q'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),cat:curCat,answer:'',hints:['','','','',''],explains:['','','','',''],image_url:'',image_source:'',image_credit:'',active:true};$('#ed').innerHTML=edHTML();$('#qAns').focus();return}
+  if('new' in d){cur={_new:true,id:'q'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),cat:curCat,answer:'',aliases:[],hints:['','','','',''],explains:['','','','',''],image_url:'',image_source:'',image_credit:'',active:true};$('#ed').innerHTML=edHTML();$('#qAns').focus();return}
   if('delq' in d){if(!confirm('تحذف «'+cur.answer+'» نهائيًا؟ لا يمكن التراجع.'))return;await del('questions','id='+eq(cur.id));cur=null;toast('حُذف السؤال');render();return}
   if(d.c){catDlg(cats.find(c=>c.name===d.c));return}
   if('newc' in d){catDlg(null);return}
@@ -195,7 +198,7 @@ app.addEventListener('input',e=>{if(e.target.id==='srch'){search=e.target.value;
 app.addEventListener('submit',async e=>{if(e.target.id!=='qf')return;e.preventDefault();const btn=e.target.querySelector('.btn.primary');btn.disabled=true;
  try{const hints=[...document.querySelectorAll('[data-h]')].map(i=>i.value.trim()),explains=[...document.querySelectorAll('[data-e]')].map(i=>i.value.trim());
   let image_url=cur.image_url;const f=$('#qFile').files[0];if(f)image_url=await upload('q/'+safeKey(cur.id)+'-'+Date.now().toString(36)+'.jpg',await shrink(f));
-  const row={id:cur.id,cat:$('#qCat').value,answer:$('#qAns').value.trim(),hints,explains,image_url,image_source:$('#qSrc').value.trim(),image_credit:$('#qCred').value.trim(),active:$('#qActive').checked};
+  const row={id:cur.id,cat:$('#qCat').value,answer:$('#qAns').value.trim(),aliases:$('#qAli').value.split(/[،,]/).map(v=>v.trim()).filter(Boolean),hints,explains,image_url,image_source:$('#qSrc').value.trim(),image_credit:$('#qCred').value.trim(),active:$('#qActive').checked};
   await upsert('questions',[row]);cur={...row};toast('حُفظ السؤال');await loadQs();$('#qlist').innerHTML=qListHTML();$('#ed').innerHTML=edHTML();warn()}
  catch(err){toast(err.message)}finally{btn.disabled=false}});
 
