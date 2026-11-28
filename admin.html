@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>خمس تلميحات | لوحة الأدمن</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#7a3cff;--bg2:#3d13c4;--ink:#1c0b4f;--paper:#fff;--mut:#6b5f93;--sun:#ffd23f;--a:#19b5fe;--b:#ff4d7d;--ok:#3ddc84;--l5:#ff3d7f;--l4:#ff8a1f;--l3:#ffd23f;--l2:#3ddc84;--l1:#2dd4ff}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font-family:"Baloo Bhaijaan 2",system-ui,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed;min-height:100vh;font-size:16px}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{display:flex;align-items:center;gap:12px;padding:12px 18px;color:#fff;flex-wrap:wrap}
+.top h1{margin:0;font-size:22px;font-weight:800;flex:1}.top small{opacity:.8}
+.wrap{max-width:1180px;margin:0 auto;padding:0 14px 60px}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:22px;padding:18px;box-shadow:0 7px 0 var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border:3px solid var(--ink);border-radius:14px;background:#fff;font-weight:800;cursor:pointer;box-shadow:0 4px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.primary{background:var(--sun)}.btn.danger{background:var(--b);color:#fff}.btn.sm{min-height:36px;padding:4px 12px;font-size:14px;box-shadow:0 3px 0 var(--ink)}
+input[type=text],input[type=email],input[type=password],input[type=search],select,textarea{width:100%;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:9px 12px;font-weight:700}
+textarea{resize:vertical;min-height:44px}
+label{display:block;font-weight:800;font-size:14px;margin:10px 0 4px}
+.tabs{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}.tabs .btn.on{background:var(--ink);color:#fff}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1;min-width:160px}
+.split{display:grid;grid-template-columns:340px 1fr;gap:14px;align-items:start}
+@media(max-width:860px){.split{grid-template-columns:1fr}}
+.list{max-height:70vh;overflow:auto;border:3px solid var(--ink);border-radius:14px;background:#fff}
+.list button{display:flex;gap:8px;align-items:center;width:100%;text-align:start;background:none;border:0;border-bottom:1.5px solid #e6e0f5;padding:8px 10px;cursor:pointer;font-weight:700}
+.list button:hover{background:#f4f0ff}.list button.on{background:var(--sun)}.list button.off{opacity:.5}
+.list img,.list .ph{width:38px;height:38px;border-radius:9px;object-fit:cover;border:2px solid var(--ink);flex:none;display:grid;place-items:center;background:#eee;font-size:18px}
+.hint{display:grid;grid-template-columns:44px 1fr;gap:8px;margin-bottom:10px;align-items:start}
+.hint .pt{width:44px;height:44px;border-radius:12px;border:3px solid var(--ink);display:grid;place-items:center;font-weight:800;font-size:20px}
+.hint.l5 .pt{background:var(--l5);color:#fff}.hint.l4 .pt{background:var(--l4)}.hint.l3 .pt{background:var(--l3)}.hint.l2 .pt{background:var(--l2)}.hint.l1 .pt{background:var(--l1)}
+.hint small{color:var(--mut);font-weight:700}.hint .warn{color:#c2185b;font-weight:800;font-size:13px}
+.hint input+input{margin-top:5px;font-weight:500;font-size:14px;border-width:2px}
+.imgbox{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.imgbox img,.imgbox .ph{width:120px;height:120px;border-radius:16px;border:3px solid var(--ink);object-fit:cover;background:#eee;display:grid;place-items:center;font-size:40px}
+.muted{color:var(--mut)}.center{text-align:center}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 20px;border-radius:14px;font-weight:800;display:none;z-index:9;max-width:92vw}
+.login{max-width:420px;margin:8vh auto}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1.5px solid #e6e0f5;text-align:start}
+.pill{display:inline-block;border:2px solid var(--ink);border-radius:999px;padding:1px 10px;font-size:13px;font-weight:800}
+.pill.owner{background:var(--sun)}.pill.editor{background:var(--ok)}.pill.pending{background:#eee}
+progress{width:100%;height:18px}
+.catgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.catgrid button{border:3px solid var(--ink);border-radius:16px;background:#fff;padding:8px;cursor:pointer;font-weight:800;box-shadow:0 4px 0 var(--ink);display:grid;gap:6px;justify-items:center}
+.catgrid button.off{opacity:.5}.catgrid img,.catgrid .ph{width:100%;aspect-ratio:1;border-radius:10px;object-fit:cover;background:#eee;display:grid;place-items:center;font-size:44px}
+dialog{border:3px solid var(--ink);border-radius:22px;padding:20px;width:min(520px,94vw);box-shadow:0 8px 0 var(--ink)}dialog::backdrop{background:#1c0b4f99}
+</style>
+</head>
+<body>
+<header class="top"><h1>خمس تلميحات · لوحة الأدمن</h1><small id="who"></small><button class="btn sm" id="out" hidden>خروج</button></header>
+<main class="wrap" id="app"></main>
+<div id="toast"></div>
+<dialog id="dlg"></dialog>
+<script>
+'use strict';
+const SB='https://wetkpzfqgtcljexepgyy.supabase.co',KEY='sb_publishable_NX3nHl9lTUSLOhgP-HQNxw_SiNukEzC';
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RUNG=[['اللمحة',5,'تفصيلة من داخل العالم لا يلتقطها إلا المتابع'],['الزاوية',4,'عنصر جانبي يضيّق الدائرة'],['القاعدة',3,'النظام أو المجال الذي يقوم عليه'],['العلامة',2,'الرمز الأيقوني المعروف'],['المفتاح',1,'وصف مباشر يكاد يكون تعريفًا']];
+let tT;function toast(t){const n=$('#toast');n.textContent=t;n.style.display='block';clearTimeout(tT);tT=setTimeout(()=>n.style.display='none',3200)}
+
+/* ───── الاتصال بـ Supabase (REST مباشرة) ───── */
+let sess=null;try{sess=JSON.parse(localStorage.getItem('fc-admin-sess'))}catch{}
+const keep=s=>{sess=s;try{s?localStorage.setItem('fc-admin-sess',JSON.stringify(s)):localStorage.removeItem('fc-admin-sess')}catch{}};
+async function auth(path,body){const r=await fetch(SB+'/auth/v1/'+path,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.msg||j.error_description||j.message||'تعذّر الطلب');return j}
+async function fresh(){if(sess&&sess.expires_at*1000-Date.now()<60000){try{const j=await auth('token?grant_type=refresh_token',{refresh_token:sess.refresh_token});keep(j)}catch{keep(null);location.reload()}}}
+async function api(path,{method='GET',body,headers={},raw=false}={}){await fresh();
+ const r=await fetch(SB+path,{method,headers:{apikey:KEY,Authorization:'Bearer '+(sess?.access_token||KEY),...(body&&!raw?{'Content-Type':'application/json'}:{}),...headers},body:raw?body:body?JSON.stringify(body):undefined});
+ const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch{}
+ if(!r.ok)throw new Error(j?.message||j?.error||t||('خطأ '+r.status));return j}
+const q=(table,query='')=>api('/rest/v1/'+table+(query?'?'+query:''));
+const upsert=(table,rows)=>api('/rest/v1/'+table,{method:'POST',body:rows,headers:{Prefer:'resolution=merge-duplicates,return=minimal'}});
+const patch=(table,query,row)=>api('/rest/v1/'+table+'?'+query,{method:'PATCH',body:row,headers:{Prefer:'return=minimal'}});
+const del=(table,query)=>api('/rest/v1/'+table+'?'+query,{method:'DELETE'});
+const eq=v=>'eq.'+encodeURIComponent(v);
+async function upload(path,blob){await api('/storage/v1/object/images/'+path,{method:'POST',body:blob,raw:true,headers:{'Content-Type':blob.type||'image/jpeg','x-upsert':'true','cache-control':'31536000'}});return SB+'/storage/v1/object/public/images/'+path}
+/* تصغير الصورة قبل الرفع */
+function shrink(file,max=720){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(new Error('تعذّر تحويل الصورة')),'image/jpeg',.86);URL.revokeObjectURL(im.src)};im.onerror=()=>rej(new Error('الملف ليس صورة صالحة'));im.src=URL.createObjectURL(file)})}
+
+/* ───── الدخول ───── */
+let me=null,tab='q',cats=[],curCat='',qs=[],cur=null,search='';
+function loginView(mode='in',msg=''){$('#out').hidden=true;$('#who').textContent='';
+ app.innerHTML=`<form class="card login" id="lf"><h2 style="margin:0 0 6px">${mode==='in'?'تسجيل الدخول':'حساب أدمن جديد'}</h2>
+<p class="muted" style="margin:0">${mode==='in'?'للأدمنز فقط.':'بعد التسجيل ينتظر حسابك موافقة المالك.'}</p>${msg?`<p><b>${esc(msg)}</b></p>`:''}
+${mode==='up'?'<label>الاسم</label><input type="text" id="nm" maxlength="40" required>':''}
+<label>الإيميل</label><input type="email" id="em" required autocomplete="username">
+<label>كلمة السر</label><input type="password" id="pw" required minlength="8" autocomplete="${mode==='in'?'current-password':'new-password'}">
+<div class="row" style="margin-top:16px"><button class="btn primary grow">${mode==='in'?'دخول':'إنشاء الحساب'}</button><button type="button" class="btn" id="sw">${mode==='in'?'حساب جديد':'عندي حساب'}</button></div></form>`;
+ $('#sw').onclick=()=>loginView(mode==='in'?'up':'in');
+ $('#lf').onsubmit=async e=>{e.preventDefault();const email=$('#em').value.trim(),password=$('#pw').value;
+  try{if(mode==='in'){keep(await auth('token?grant_type=password',{email,password}));start()}
+   else{const j=await auth('signup',{email,password,data:{name:$('#nm').value.trim()}});if(j.access_token){keep(j);start()}else loginView('in','تم إنشاء الحساب. افتح رسالة التأكيد في إيميلك ثم سجّل الدخول.')}}
+  catch(err){toast(err.message)}}}
+$('#out').onclick=async()=>{try{await api('/auth/v1/logout',{method:'POST'})}catch{}keep(null);loginView()};
+
+async function start(){if(!sess){loginView();return}
+ try{const u=sess.user,rows=await q('admins','user_id='+eq(u.id)+'&select=*');me=rows[0]||{role:'pending',email:u.email}}catch(e){keep(null);loginView('in','انتهت الجلسة، سجّل الدخول من جديد.');return}
+ $('#out').hidden=false;$('#who').textContent=(me.name||me.email)+' · '+({owner:'مالك',editor:'محرّر',pending:'بانتظار الموافقة'}[me.role]);
+ if(me.role==='pending'){app.innerHTML=`<div class="card login center"><h2>حسابك بانتظار الموافقة</h2><p class="muted">اطلب من مالك اللوحة أن يفعّل حسابك من تبويب «الأدمنز»، ثم حدّث الصفحة.</p></div>`;return}
+ await loadCats();render()}
+async function loadCats(){cats=await q('categories','select=*&order=sort.asc,name.asc');if(!curCat||!cats.some(c=>c.name===curCat))curCat=cats[0]?.name||''}
+async function loadQs(){qs=curCat?await q('questions','cat='+eq(curCat)+'&select=*&order=answer.asc'):[]}
+
+/* ───── الواجهة ───── */
+const TABS=[['q','الأسئلة والتلميحات'],['c','الفئات'],['a','الأدمنز'],['i','استيراد']];
+async function render(){const tabs=`<div class="tabs">${TABS.filter(t=>t[0]!=='a'&&t[0]!=='i'||me.role==='owner').map(t=>`<button class="btn sm ${tab===t[0]?'on':''}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div>`;
+ if(tab==='q'){await loadQs();app.innerHTML=tabs+qView()}
+ else if(tab==='c'){app.innerHTML=tabs+cView()}
+ else if(tab==='a'){const rows=await q('admins','select=*&order=created_at.asc');app.innerHTML=tabs+aView(rows)}
+ else app.innerHTML=tabs+iView()}
+const thumb=(u,e='🖼️')=>u?`<img src="${esc(u)}" alt="" loading="lazy">`:`<span class="ph">${e}</span>`;
+
+/* الأسئلة */
+function qList(){const s=search.trim();return qs.filter(x=>!s||x.answer.includes(s)||x.hints.some(h=>h.includes(s)))}
+function qView(){return `<div class="split"><div class="card"><label style="margin-top:0">الفئة</label><select id="catSel">${cats.map(c=>`<option ${c.name===curCat?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+<div class="row" style="margin:10px 0"><input type="search" id="srch" class="grow" placeholder="بحث في الإجابات والتلميحات" value="${esc(search)}"><button class="btn sm primary" data-new>+ سؤال</button></div>
+<div class="list" id="qlist">${qListHTML()}</div><p class="muted" style="margin:8px 0 0">${qs.length} سؤال · ${qs.filter(x=>!x.image_url).length} بلا صورة</p></div>
+<div class="card" id="ed">${cur?edHTML():'<p class="muted center">اختر سؤالًا من القائمة أو أضف سؤالًا جديدًا.</p>'}</div></div>`}
+const qListHTML=()=>qList().map(x=>`<button data-q="${esc(x.id)}" class="${cur?.id===x.id?'on':''} ${x.active?'':'off'}">${thumb(x.image_url,'❓')}<span>${esc(x.answer)}</span></button>`).join('')||'<p class="muted center">لا نتائج</p>';
+function edHTML(){const x=cur;return `<form id="qf"><div class="row"><h2 style="margin:0" class="grow">${x._new?'سؤال جديد':'تعديل السؤال'}</h2><label style="margin:0"><input type="checkbox" id="qActive" ${x.active?'checked':''}> مفعّل في اللعبة</label></div>
+<label>الإجابة</label><input type="text" id="qAns" value="${esc(x.answer)}" maxlength="80" required>
+<label>الفئة</label><select id="qCat">${cats.map(c=>`<option ${c.name===x.cat?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+<label>صورة الإجابة</label><div class="imgbox">${x.image_url?`<img id="qImg" src="${esc(x.image_url)}" alt="">`:'<span class="ph" id="qImg">🖼️</span>'}<div class="grow"><input type="file" id="qFile" accept="image/*"><input type="text" id="qSrc" placeholder="رابط مصدر الصورة (اختياري)" value="${esc(x.image_source)}" style="margin-top:6px"><input type="text" id="qCred" placeholder="صاحب الحقوق (اختياري)" value="${esc(x.image_credit)}" style="margin-top:6px"></div></div>
+<h3 style="margin:18px 0 8px">التلميحات: من الأصعب إلى الأسهل</h3>
+${RUNG.map((r,i)=>`<div class="hint l${r[1]}"><div class="pt">${r[1]}</div><div><small>${r[0]} · ${r[2]}</small><input type="text" data-h="${i}" value="${esc(x.hints[i]||'')}" maxlength="120" required placeholder="التلميح"><input type="text" data-e="${i}" value="${esc(x.explains?.[i]||'')}" maxlength="200" placeholder="التفسير (يظهر للهوست بعد الإجابة)"><div class="warn" data-w="${i}"></div></div></div>`).join('')}
+<div class="row" style="margin-top:14px"><button class="btn primary grow">حفظ</button>${x._new?'':'<button type="button" class="btn danger" data-delq>حذف</button>'}</div></form>`}
+function warn(){const a=$('#qAns')?.value.trim()||'';document.querySelectorAll('[data-h]').forEach(inp=>{const v=inp.value.trim(),w=[];const n=v?v.split(/\s+/).length:0;if(n>10)w.push(n+' كلمات (الأفضل 8 أو أقل)');if(a&&v.includes(a))w.push('التلميح يحتوي الإجابة');document.querySelector(`[data-w="${inp.dataset.h}"]`).textContent=w.join(' · ')})}
+
+/* الفئات */
+function cView(){return `<div class="card"><div class="row" style="margin-bottom:12px"><h2 style="margin:0" class="grow">الفئات (${cats.length})</h2><button class="btn sm primary" data-newc>+ فئة</button></div>
+<div class="catgrid">${cats.map(c=>`<button data-c="${esc(c.name)}" class="${c.active?'':'off'}">${c.image_url?`<img src="${esc(c.image_url)}" alt="" loading="lazy">`:`<span class="ph">${esc(c.emoji)||'🗂️'}</span>`}<span>${esc(c.name)}</span><small class="muted">${esc(c.world)}</small></button>`).join('')}</div></div>`}
+function catDlg(c){const d=$('#dlg'),isNew=!c;c=c||{name:'',emoji:'',world:'',image_url:'',sort:cats.length+1,active:true};const worlds=[...new Set(cats.map(x=>x.world).filter(Boolean))];
+ d.innerHTML=`<form id="cf"><h2 style="margin:0">${isNew?'فئة جديدة':'تعديل الفئة'}</h2>
+<label>الاسم</label><input type="text" id="cName" value="${esc(c.name)}" maxlength="40" required>
+<div class="row"><div class="grow"><label>المجموعة</label><input type="text" id="cWorld" list="wl" value="${esc(c.world)}" maxlength="40"><datalist id="wl">${worlds.map(w=>`<option value="${esc(w)}">`).join('')}</datalist></div><div style="width:90px"><label>إيموجي</label><input type="text" id="cEmo" value="${esc(c.emoji)}" maxlength="4"></div><div style="width:90px"><label>الترتيب</label><input type="text" id="cSort" value="${c.sort}" inputmode="numeric"></div></div>
+<label>صورة الفئة</label><div class="imgbox">${c.image_url?`<img src="${esc(c.image_url)}" alt="">`:`<span class="ph">${esc(c.emoji)||'🗂️'}</span>`}<input type="file" id="cFile" accept="image/*" class="grow"></div>
+<label><input type="checkbox" id="cActive" ${c.active?'checked':''}> مفعّلة في اللعبة</label>
+<div class="row" style="margin-top:14px"><button class="btn primary grow">حفظ</button><button type="button" class="btn" data-x>إلغاء</button>${isNew?'':'<button type="button" class="btn danger" data-delc>حذف</button>'}</div></form>`;
+ d.showModal();
+ d.querySelector('[data-x]').onclick=()=>d.close();
+ const dc=d.querySelector('[data-delc]');if(dc)dc.onclick=async()=>{if(!confirm('تحذف الفئة «'+c.name+'»؟ لا تُحذف إلا إذا كانت بلا أسئلة.'))return;try{await del('categories','name='+eq(c.name));d.close();await loadCats();render();toast('حُذفت الفئة')}catch(e){toast('لا يمكن الحذف: الفئة فيها أسئلة')}};
+ $('#cf').onsubmit=async e=>{e.preventDefault();const name=$('#cName').value.trim();if(!name)return;
+  try{let image_url=c.image_url;const f=$('#cFile').files[0];if(f)image_url=await upload('c/'+Date.now().toString(36)+'.jpg',await shrink(f,900));
+   const row={name,emoji:$('#cEmo').value.trim(),world:$('#cWorld').value.trim(),sort:parseInt($('#cSort').value)||0,active:$('#cActive').checked,image_url};
+   if(isNew)await upsert('categories',[row]);else await patch('categories','name='+eq(c.name),row);
+   d.close();if(curCat===c.name)curCat=name;await loadCats();render();toast('حُفظت الفئة')}catch(err){toast(err.message)}}}
+
+/* الأدمنز */
+function aView(rows){return `<div class="card"><h2 style="margin:0 0 4px">الأدمنز</h2><p class="muted" style="margin:0 0 10px">الأدمن الجديد يفتح هذه الصفحة ويضغط «حساب جديد»، ثم تفعّله من هنا.</p>
+<table><thead><tr><th>الاسم</th><th>الإيميل</th><th>الدور</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)||'—'}</td><td dir="ltr" style="text-align:right">${esc(r.email)}</td><td><span class="pill ${r.role}">${{owner:'مالك',editor:'محرّر',pending:'بانتظار الموافقة'}[r.role]}</span></td>
+<td>${r.user_id===sess.user.id?'':`<div class="row">${r.role==='pending'?`<button class="btn sm primary" data-role="editor" data-u="${r.user_id}">تفعيل</button>`:''}${r.role==='editor'?`<button class="btn sm" data-role="owner" data-u="${r.user_id}">ترقية لمالك</button><button class="btn sm" data-role="pending" data-u="${r.user_id}">إيقاف</button>`:''}${r.role==='owner'?`<button class="btn sm" data-role="editor" data-u="${r.user_id}">تنزيل لمحرّر</button>`:''}<button class="btn sm danger" data-rm="${r.user_id}">حذف</button></div>`}</td></tr>`).join('')}</tbody></table></div>`}
+
+/* الاستيراد */
+function iView(){return `<div class="card"><h2 style="margin:0 0 4px">استيراد بنك الأسئلة</h2><p class="muted" style="margin:0 0 12px">ارفع ملف <span dir="ltr">bank_export.json</span>. يضيف الفئات والأسئلة ويرفع الصور. الأسئلة الموجودة بنفس المعرّف تُستبدل.</p>
+<label><input type="checkbox" id="iKeep" checked> لا تستبدل الأسئلة الموجودة (أضف الجديد فقط)</label>
+<input type="file" id="iFile" accept=".json,application/json" style="margin:10px 0"><div class="row"><button class="btn primary" id="iGo">ابدأ الاستيراد</button><span id="iMsg" class="muted"></span></div><progress id="iBar" value="0" max="1" hidden style="margin-top:12px"></progress></div>`}
+async function runImport(){const f=$('#iFile').files[0];if(!f){toast('اختر الملف أولًا');return}const msg=$('#iMsg'),bar=$('#iBar'),btn=$('#iGo');btn.disabled=true;bar.hidden=false;
+ try{msg.textContent='قراءة الملف…';const data=JSON.parse(await f.text());if(!Array.isArray(data.categories)||!Array.isArray(data.questions))throw new Error('صيغة الملف غير صحيحة');
+  let list=data.questions;
+  if($('#iKeep').checked){const have=new Set();for(let o=0;;o+=1000){const r=await q('questions','select=id&order=id&offset='+o+'&limit=1000');r.forEach(x=>have.add(x.id));if(r.length<1000)break}list=list.filter(x=>!have.has(x.id));
+   const hc=new Set(cats.map(c=>c.name));const nc=data.categories.filter(c=>!hc.has(c.name));if(nc.length)await upsert('categories',nc.map(c=>({name:c.name,emoji:c.emoji||'',world:c.world||'',sort:c.sort||0})))}
+  else await upsert('categories',data.categories.map(c=>({name:c.name,emoji:c.emoji||'',world:c.world||'',sort:c.sort||0})));
+  bar.max=list.length||1;let done=0,fail=0;const rows=[];
+  const one=async x=>{let image_url='';if(/^data:image\//.test(x.image||'')){try{const b=await (await fetch(x.image)).blob();image_url=await upload('q/'+x.id+'.'+(b.type.split('/')[1]||'jpg').replace('jpeg','jpg'),b)}catch{fail++}}else if(/^https:\/\//.test(x.image||''))image_url=x.image;
+   rows.push({id:x.id,cat:x.cat,answer:x.a,hints:x.h,explains:x.e||[],image_url,image_source:x.imageSource||x.source||'',image_credit:x.imageCredit||''});bar.value=++done;msg.textContent=`رفع الصور ${done} / ${list.length}`};
+  let i=0;await Promise.all(Array.from({length:6},async()=>{while(i<list.length)await one(list[i++])}));
+  for(let k=0;k<rows.length;k+=100){msg.textContent=`حفظ الأسئلة ${Math.min(k+100,rows.length)} / ${rows.length}`;await upsert('questions',rows.slice(k,k+100))}
+  msg.textContent=`تم: ${rows.length} سؤال${fail?' · صور تعذّر رفعها: '+fail:''}`;await loadCats();toast('اكتمل الاستيراد')}
+ catch(e){msg.textContent='خطأ: '+e.message}finally{btn.disabled=false}}
+
+/* ───── الأحداث ───── */
+app.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ try{
+  if(d.tab){tab=d.tab;cur=null;render();return}
+  if(d.q){cur={...qs.find(x=>x.id===d.q)};$('#ed').innerHTML=edHTML();$('#qlist').innerHTML=qListHTML();warn();return}
+  if('new' in d){cur={_new:true,id:'q'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),cat:curCat,answer:'',hints:['','','','',''],explains:['','','','',''],image_url:'',image_source:'',image_credit:'',active:true};$('#ed').innerHTML=edHTML();$('#qAns').focus();return}
+  if('delq' in d){if(!confirm('تحذف «'+cur.answer+'» نهائيًا؟ لا يمكن التراجع.'))return;await del('questions','id='+eq(cur.id));cur=null;toast('حُذف السؤال');render();return}
+  if(d.c){catDlg(cats.find(c=>c.name===d.c));return}
+  if('newc' in d){catDlg(null);return}
+  if(d.role){await patch('admins','user_id='+eq(d.u),{role:d.role});toast('تم التحديث');render();return}
+  if(d.rm){if(!confirm('تحذف هذا الأدمن من اللوحة؟'))return;await del('admins','user_id='+eq(d.rm));render();return}
+  if(b.id==='iGo'){runImport();return}
+ }catch(err){toast(err.message)}});
+app.addEventListener('change',e=>{if(e.target.id==='catSel'){curCat=e.target.value;cur=null;search='';render()}
+ if(e.target.id==='qFile'){const f=e.target.files[0];if(f){const u=URL.createObjectURL(f),o=$('#qImg');o.outerHTML=`<img id="qImg" src="${u}" alt="">`}}});
+app.addEventListener('input',e=>{if(e.target.id==='srch'){search=e.target.value;$('#qlist').innerHTML=qListHTML()}if(e.target.dataset.h!==undefined||e.target.id==='qAns')warn()});
+app.addEventListener('submit',async e=>{if(e.target.id!=='qf')return;e.preventDefault();const btn=e.target.querySelector('.btn.primary');btn.disabled=true;
+ try{const hints=[...document.querySelectorAll('[data-h]')].map(i=>i.value.trim()),explains=[...document.querySelectorAll('[data-e]')].map(i=>i.value.trim());
+  let image_url=cur.image_url;const f=$('#qFile').files[0];if(f)image_url=await upload('q/'+cur.id+'-'+Date.now().toString(36)+'.jpg',await shrink(f));
+  const row={id:cur.id,cat:$('#qCat').value,answer:$('#qAns').value.trim(),hints,explains,image_url,image_source:$('#qSrc').value.trim(),image_credit:$('#qCred').value.trim(),active:$('#qActive').checked};
+  await upsert('questions',[row]);cur={...row};toast('حُفظ السؤال');await loadQs();$('#qlist').innerHTML=qListHTML();$('#ed').innerHTML=edHTML();warn()}
+ catch(err){toast(err.message)}finally{btn.disabled=false}});
+
+if(/^__SB/.test(SB))app.innerHTML='<div class="card login center"><h2>اللوحة غير مربوطة بقاعدة البيانات بعد</h2></div>';else start();
+</script>
+</body>
+</html>

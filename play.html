@@ -276,6 +276,8 @@ button.chip{cursor:pointer}.chip u{text-decoration:none;opacity:.75;font-size:13
 .join .pick .btn{min-height:84px;flex-direction:column;font-size:18px}.join .pick .a{background:var(--a)}.join .pick .b{background:var(--b);color:#fff}
 .join .pick small{font-weight:700;opacity:.8}
 .mebar{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:14px}
+.cat .cimg{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;border:2.5px solid var(--ink)}
+.brow h3 .cimg{width:1.9em;height:1.9em;object-fit:cover;border-radius:9px;border:2.5px solid var(--ink);vertical-align:middle;margin-inline-end:6px}
 body.player .top{display:none}
 body.player .wrap{max-width:1500px;padding:clamp(12px,2.2vw,36px)}
 .phead{display:flex;justify-content:space-between;align-items:center;margin-bottom:clamp(8px,1.6vh,18px)}
@@ -324,7 +326,7 @@ body.player .wrap{max-width:1500px;padding:clamp(12px,2.2vw,36px)}
         <button data-m="ladder">دليل سلّم التلميحات</button>
         <button data-m="stats">نتائج الاختبار والتصدير</button>
         <button data-m="screen">مساعدة شاشة اللاعبين</button>
-        <small>خمس تلميحات · Beta 1.4 · البيانات تبقى في متصفحك</small>
+        <small>خمس تلميحات · Beta 1.5 · البيانات تبقى في متصفحك</small>
       </div>
     </details>
   </div>
@@ -377,7 +379,13 @@ const archOf=c=>Object.values(ARCH).find(a=>a.c.includes(c))||ARCH.thing;
 const DEMO={a:'الساعة الرملية',h:['ضيّقة من منتصفها','زجاج بداخله حبيبات','ترافق بعض ألعاب الطاولة','تقلبها لتبدأ من جديد','رمل ينزل ليحسب الوقت']};
 
 /* ───── عناصر مشتركة بين الهوست وشاشة اللاعبين ───── */
-const BANK=JSON.parse($('#bank').textContent),byId=Object.fromEntries(Object.values(BANK).flat().map(q=>[q.id,q]));
+const SB='https://wetkpzfqgtcljexepgyy.supabase.co',SBKEY='sb_publishable_NX3nHl9lTUSLOhgP-HQNxw_SiNukEzC',BANKKEY='fiveclues-bank-v1';
+let BANK=JSON.parse($('#bank').textContent),CATS=null,BANKSIG='';
+try{const c=JSON.parse(localStorage.getItem(BANKKEY)||'null');if(c&&c.bank&&Object.keys(c.bank).length&&Array.isArray(c.cats)){BANK=c.bank;CATS=c.cats;BANKSIG=c.sig||''}}catch{}
+const byId=Object.fromEntries(Object.values(BANK).flat().map(q=>[q.id,q]));
+const CIMG=Object.fromEntries((CATS||[]).filter(c=>c.image_url).map(c=>[c.name,c.image_url]));
+const okImg=u=>typeof u==='string'&&(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u)||(u.startsWith(SB+'/storage/v1/object/public/')&&!/["'<>\s]/.test(u)));
+const cimg=(c,u)=>okImg(u??CIMG[c])?`<img class="cimg" src="${u??CIMG[c]}" alt="" loading="lazy">`:'';
 const LITE=!Object.keys(BANK).length;
 const TIMER=60000;
 /* ───── الغرفة: اتصال خفيف (MQTT فوق WebSocket) بين الهوست وجوالات اللاعبين ───── */
@@ -401,7 +409,7 @@ function MQ(url,o){const te=new TextEncoder,td=new TextDecoder;let ws,buf=new Ui
   sub:t=>send(0x82,[0,1,...str(t),0]),close(){dead=true;try{ws.close()}catch{}},get up(){return up}}}
 const chips=(pl,i,o={})=>(pl||[]).filter(x=>x.team===i).map(x=>`<${o.btn?'button type="button" data-pl="'+esc(x.id)+'" title="انقله للفريق الثاني"':'span'} class="chip ${i?'b':'a'} ${x.on===false?'off':''} ${o.me===x.id?'me':''}">${esc(x.name)}${o.btn?'<u>⇄</u>':''}</${o.btn?'button':'span'}>`).join('');
 const rosterCols=(pl,o)=>(pl||[]).length?`<div class="col">${chips(pl,0,o)}</div><div class="col">${chips(pl,1,o)}</div>`:'';
-const pic=(q,cls='')=>q?.image&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(q.image)?`<img class="${cls}" src="${q.image}" alt="" loading="lazy">`:'';
+const pic=(q,cls='')=>okImg(q?.image)?`<img class="${cls}" src="${q.image}" alt="" loading="lazy">`:'';
 function paintClock(ms,running){const w=document.getElementById('clk');if(!w)return;const sec=Math.ceil(ms/1000);w.style.setProperty('--t',ms/TIMER);w.classList.toggle('warn',running&&ms>0&&ms<=5000);w.classList.toggle('over',ms===0);document.getElementById('clkT').textContent=ms===0?'انتهى الوقت':running?sec+' ث':'⏸ '+sec+' ث'}
 function reviewHTML(items,teams){return items.length?`<section class="card review"><h3>ملخّص الأسئلة</h3><ol class="rev">${items.map(r=>{const q=byId[r.id];return q?`<li class="${r.w===0?'wa':r.w===1?'wb':''}">${pic(q)}<div><b>${esc(q.a)}</b><small>${r.w==null?'بدون نقاط':esc(teams[r.w])+' · +'+r.p}</small></div></li>`:''}).join('')}</ol></section>`:''}
 function clueCard(i,text,state,ex=''){return `<li class="clue l${5-i} ${state}"><div class="pt num">${5-i}</div><div class="tx">${text}${ex}</div></li>`}
@@ -420,7 +428,7 @@ function rollCube(id,v,delay){const el=document.getElementById(id);if(!el||CALM|
  el.closest('.dicewrap').animate([{transform:'translateY(-170px) scale(.75)',easing:'ease-in'},{transform:'translateY(0) scale(1.06,.9)',offset:.42,easing:'ease-out'},{transform:'translateY(-60px)',offset:.6,easing:'ease-in'},{transform:'translateY(0) scale(1.03,.95)',offset:.78,easing:'ease-out'},{transform:'translateY(-16px)',offset:.89,easing:'ease-in'},{transform:'translateY(0)'}],{duration:d,delay,fill:'backwards'})}
 function diceHTML(s,rolling,done){return `<div class="dice2">${[0,1].map(i=>`<div class="die ${i?'b':'a'} ${done?(s.first===i?'win':'lose'):''}"><h3>${esc(s.teams[i])}</h3>${cube('cube'+i,s.rolls[i])}<div class="dval num ${done?'':'wait'}">${s.rolls[i]||''}</div></div>`).join('')}</div>`}
 function boardHTML(rows,interactive){const C=['l5','l1','l3','l2','l4','lx'];
- return `<section class="card">${rows.map((b,i)=>`<div class="brow"><h3>${b.emo||''} ${esc(b.cat)}</h3><div class="tiles ${C[i%6]}">${b.used.map((u,j)=>u?`<div class="tile used ${u.w===0?'wa':u.w===1?'wb':''}">${u.w==null?'—':'+'+u.p}</div>`:interactive?`<button class="tile" data-slot="${i}-${j}" aria-label="${esc(b.cat)} ${j+1}">${j+1}</button>`:`<div class="tile">${j+1}</div>`).join('')}</div></div>`).join('')}</section>`}
+ return `<section class="card">${rows.map((b,i)=>`<div class="brow"><h3>${cimg(b.cat,b.img||'')||b.emo||''} ${esc(b.cat)}</h3><div class="tiles ${C[i%6]}">${b.used.map((u,j)=>u?`<div class="tile used ${u.w===0?'wa':u.w===1?'wb':''}">${u.w==null?'—':'+'+u.p}</div>`:interactive?`<button class="tile" data-slot="${i}-${j}" aria-label="${esc(b.cat)} ${j+1}">${j+1}</button>`:`<div class="tile">${j+1}</div>`).join('')}</div></div>`).join('')}</section>`}
 
 /* ───── كونفيتي ───── */
 const FXC=(()=>{const cv=$('#fx'),c=cv.getContext('2d');let P=[],run=false,prev=0;
@@ -511,8 +519,9 @@ if(PLAYER||LITE){
  }else wait('افتح هذه الشاشة من زر «شاشة اللاعبين»');
 }else{
 /* ═════════ صفحة الهوست ═════════ */
-const WORLDS=[["⚔️","الأنمي",["الأنميات","شخصيات الأنمي"]],["🎮","الألعاب",["ألعاب الفيديو","شخصيات ألعاب الفيديو"]],["🎬","سينما وتلفزيون",["المسلسلات التركية","المسلسلات العالمية","الأفلام العالمية","الممثلون العالميون","الممثلون الأتراك"]],["⚽","الرياضة",["لاعبو كرة القدم","الأندية العالمية","قوانين كرة القدم","المصطلحات الرياضية","الرياضات المختلفة","البطولات الرياضية","الملاعب الرياضية","مدربو كرة القدم"]],["🌿","طبيعة وعلوم",["الحيوانات","الظواهر الطبيعية","جسم الإنسان","الفضاء والفلك","المواد والخامات","النباتات والأشجار"]],["💡","الحياة اليومية",["الأشياء اليومية","الأماكن اليومية","المهن والوظائف","أشياء من الماضي","الإشارات والرموز","العلامات التجارية","المنتجات الشهيرة","المأكولات اليومية"]],["💻","التقنية",["العالم الرقمي","الاختراعات","الأجهزة الإلكترونية"]],["🌍","جغرافيا وثقافة",["الدول","المدن","الأكلات السعودية والعالمية","المعالم العالمية","الثقافة السعودية","الألعاب الشعبية والجماعية","المطاعم"]],["🧪","مختبر الأفكار",["ردود فعل الجسم","المفاهيم المالية","المفاهيم غير الملموسة"]],["🚗","السيارات",["شركات السيارات","موديلات السيارات","قطع السيارات"]],["🎥","صنّاع المحتوى",["اليوتيوبرز السعوديون"]]];
-const EMO=Object.fromEntries(WORLDS.flatMap(w=>w[2].map(c=>[c,w[0]])));
+const WORLDS0=[["⚔️","الأنمي",["الأنميات","شخصيات الأنمي"]],["🎮","الألعاب",["ألعاب الفيديو","شخصيات ألعاب الفيديو"]],["🎬","سينما وتلفزيون",["المسلسلات التركية","المسلسلات العالمية","الأفلام العالمية","الممثلون العالميون","الممثلون الأتراك"]],["⚽","الرياضة",["لاعبو كرة القدم","الأندية العالمية","قوانين كرة القدم","المصطلحات الرياضية","الرياضات المختلفة","البطولات الرياضية","الملاعب الرياضية","مدربو كرة القدم"]],["🌿","طبيعة وعلوم",["الحيوانات","الظواهر الطبيعية","جسم الإنسان","الفضاء والفلك","المواد والخامات","النباتات والأشجار"]],["💡","الحياة اليومية",["الأشياء اليومية","الأماكن اليومية","المهن والوظائف","أشياء من الماضي","الإشارات والرموز","العلامات التجارية","المنتجات الشهيرة","المأكولات اليومية"]],["💻","التقنية",["العالم الرقمي","الاختراعات","الأجهزة الإلكترونية"]],["🌍","جغرافيا وثقافة",["الدول","المدن","الأكلات السعودية والعالمية","المعالم العالمية","الثقافة السعودية","الألعاب الشعبية والجماعية","المطاعم"]],["🧪","مختبر الأفكار",["ردود فعل الجسم","المفاهيم المالية","المفاهيم غير الملموسة"]],["🚗","السيارات",["شركات السيارات","موديلات السيارات","قطع السيارات"]],["🎥","صنّاع المحتوى",["اليوتيوبرز السعوديون"]]];
+const WORLDS=CATS?(()=>{const m=new Map();CATS.filter(c=>BANK[c.name]).forEach(c=>{const k=c.world||'أخرى';if(!m.has(k))m.set(k,[c.emoji||'🗂️',k,[]]);m.get(k)[2].push(c.name)});return[...m.values()]})():WORLDS0.map(w=>[w[0],w[1],w[2].filter(c=>BANK[c])]).filter(w=>w[2].length);
+const EMO=CATS?Object.fromEntries(CATS.map(c=>[c.name,c.emoji||'🗂️'])):Object.fromEntries(WORLDS.flatMap(w=>w[2].map(c=>[c,w[0]])));
 const SIZES={s:{c:3,s:4,n:'سريعة',t:'١٢ سؤالًا'},m:{c:4,s:4,n:'عادية',t:'١٦ سؤالًا'},l:{c:6,s:6,n:'كاملة',t:'٣٦ سؤالًا'}};
 const STORE='fiveclues-v3',OLD='fiveclues-private-v2';
 const blank=()=>({v:5,view:'home',teams:['الفريق الأزرق','الفريق الأحمر'],size:'m',picked:[],board:{},first:null,rolls:[0,0],played:[],log:[],scores:[0,0],cur:null,level:0,closed:false,winner:null,out:[false,false],world:-1,deadline:0,pausedMs:null,adj:[0,0],room:null,players:[]});
@@ -571,7 +580,7 @@ function home(){return `<div class="home"><section class="hero"><div class="bars
 function cats(){const n=sz().c,full=S.picked.length===n,list=S.world<0?WORLDS.flatMap(w=>w[2]):WORLDS[S.world][2];
  return `<div class="pagehead"><button class="btn icon sm" data-act="home" aria-label="رجوع">→</button><h2>اختاروا ${n} فئات</h2></div>
 <div class="chips"><button class="chip ${S.world<0?'on':''}" data-world="-1">الكل</button>${WORLDS.map((w,i)=>`<button class="chip ${S.world===i?'on':''}" data-world="${i}">${w[0]} ${w[1]}</button>`).join('')}</div>
-<div class="catgrid">${list.map(c=>{const on=S.picked.includes(c);return `<button class="cat ${on?'on':''}" data-cat="${esc(c)}" ${!on&&full?'disabled':''} aria-pressed="${on}"><b>${EMO[c]}</b>${esc(c)}</button>`}).join('')}</div>
+<div class="catgrid">${list.map(c=>{const on=S.picked.includes(c);return `<button class="cat ${on?'on':''}" data-cat="${esc(c)}" ${!on&&full?'disabled':''} aria-pressed="${on}">${cimg(c)||`<b>${EMO[c]}</b>`}${esc(c)}</button>`}).join('')}</div>
 <div class="dock"><div><div class="pips" aria-label="${S.picked.length} من ${n}">${Array.from({length:n},(_,i)=>`<i class="${i<S.picked.length?'on':''}"></i>`).join('')}</div><button class="btn sm" data-act="random">🎲 عشوائي</button><button class="btn primary" data-act="toDraw" ${full?'':'disabled'}>التالي ←</button></div></div>`}
 
 function drawView(){const done=!rolling&&S.first!==null;
@@ -581,7 +590,7 @@ ${done?`<div class="starts">${esc(S.teams[S.first])} يبدأ!</div><button clas
 function hostBar(pot){const s={teams:S.teams,scores:S.scores,turn:S.view==='board'?turn():null,out:S.view==='q'&&!S.closed?S.out:null,shake:FX.shake};return scoreBar(s,pot,shown)}
 function board(){const t=turn();
  return hostBar(potCount(S.log.length,total()))+`<div class="turnline">الدور على <span class="${t?'b':'a'}">${esc(S.teams[t])}</span></div>`
- +boardHTML(S.picked.map(c=>({cat:c,emo:EMO[c],used:S.board[c].map(id=>{if(!S.played.includes(id))return 0;const r=S.log.find(x=>x.id===id);return{w:r?.winner??null,p:r?.points||0}})})),true)}
+ +boardHTML(S.picked.map(c=>({cat:c,emo:EMO[c],img:CIMG[c]||'',used:S.board[c].map(id=>{if(!S.played.includes(id))return 0;const r=S.log.find(x=>x.id===id);return{w:r?.winner??null,p:r?.points||0}})})),true)}
 
 function question(){const q=Q();if(!q){S.view='board';return board()}
  const val=5-S.level;
@@ -690,7 +699,7 @@ $('#adjDlg').addEventListener('click',e=>{const a=e.target.closest('[data-adj]')
 /* ───── شاشة اللاعبين: الربط ───── */
 function publicState(){const v=S.view,q=v==='q'?Q():null;
  return{players:S.players.map(x=>({id:x.id,name:x.name,team:x.team,on:x.on})),teams:S.teams,scores:S.scores,mode:v==='end'?'end':v==='board'?'board':v==='draw'?'draw':q?'q':'idle',qid:q?S.played.length:0,cat:q?.cat||'',visible:q?q.h.slice(0,S.closed?5:S.level+1):[],points:q?5-S.level:0,closed:!!q&&S.closed,answer:q&&S.closed?q.a:null,winner:q&&S.closed?S.winner:null,out:q&&!S.closed?S.out:null,turn:v==='board'?turn():null,count:S.log.length,total:total(),clock:q&&!S.closed?{ms:timeLeft(),running:S.pausedMs==null}:null,aid:q&&S.closed?q.id:null,review:v==='end'?S.log.map(r=>({id:r.id,w:r.winner,p:r.points})):[],
-  board:v==='board'?S.picked.map(c=>({cat:c,emo:EMO[c],used:S.board[c].map(id=>{if(!S.played.includes(id))return 0;const r=S.log.find(x=>x.id===id);return{w:r?.winner??null,p:r?.points||0}})})):[],rolls:v==='draw'?S.rolls:[],first:v==='draw'?S.first:null,rolling:v==='draw'&&rolling}}
+  board:v==='board'?S.picked.map(c=>({cat:c,emo:EMO[c],img:CIMG[c]||'',used:S.board[c].map(id=>{if(!S.played.includes(id))return 0;const r=S.log.find(x=>x.id===id);return{w:r?.winner??null,p:r?.points||0}})})):[],rolls:v==='draw'?S.rolls:[],first:v==='draw'?S.first:null,rolling:v==='draw'&&rolling}}
 let chId;try{chId=sessionStorage.getItem('five-clues-display-id');if(!/^[a-f0-9]{32}$/.test(chId||'')){chId=crypto.randomUUID().replaceAll('-','');sessionStorage.setItem('five-clues-display-id',chId)}}catch{chId=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')}
 const dKey='five-clues-display:'+chId,playerURL=new URL('#players-'+chId,location.href).href;
 let ch=null,lastAck=0,win=null;
@@ -713,7 +722,7 @@ const sb=$('#soundBtn');sb.textContent=SFX.on?'🔊':'🔇';sb.onclick=()=>{sb.t
 let net=null,netKey='',netTry=0,netT=0;
 const JOINKEY=STORE+'-joinurl';
 function roomLabel(){const n=S.players.length;return S.room?`👥 الغرفة · ${n?n+' لاعب':'بانتظار اللاعبين'}`:'👥 ادعُ اللاعبين برابط'}
-function joinBase(){const c=load(JOINKEY,'');if(c)return c;return /^https?:$/.test(location.protocol)?new URL('play.html',location.href.split('#')[0]).href:''}
+function joinBase(){const c=load(JOINKEY,'');if(c)return c;return /^https?:$/.test(location.protocol)?new URL('play.html',location.href.split('#')[0]).href:'http://fiveclues.net/play.html'}
 function joinLink(){const b=joinBase();return b&&S.room?b.split('#')[0]+'#room-'+S.room.id+'-'+S.room.b:''}
 function netState(){const st=publicState(),q=S.view==='q'&&S.closed?Q():null;
  if(q)st.aq={id:q.id,a:q.a,image:q.image||''};
@@ -760,6 +769,22 @@ $('#roomDlg').addEventListener('click',e=>{const pl=e.target.closest('[data-pl]'
  if(a==='close'&&confirm('تغلق الغرفة؟ الرابط الحالي يتوقف، واللاعبون يحتاجون رابطًا جديدًا.')){try{net?.pub('5clues/v1/'+S.room.id+'/s',JSON.stringify({t:'state',s:{teams:S.teams,closedRoom:true}}),true)}catch{}setTimeout(()=>{net?.close();net=null},400);S.room=null;S.players=[];put(STORE,S);$('#roomDlg').close();render()}});
 setInterval(()=>{if(net?.up&&S.room)pubNet(S.view==='q'&&!S.closed&&S.pausedMs==null&&Math.floor(Date.now()/1000)%4===0)},1000);
 if(S.room){S.players.forEach(x=>x.on=false);connectRoom()}
+
+/* ───── بنك الأسئلة من قاعدة البيانات ───── */
+async function refreshBank(){if(!/^https:/.test(SB))return;
+ const get=async p=>{const r=await fetch(SB+'/rest/v1/'+p,{headers:{apikey:SBKEY,Authorization:'Bearer '+SBKEY}});if(!r.ok)throw new Error(r.status);return r.json()};
+ try{const cats=(await get('categories?select=name,emoji,world,image_url,sort&active=eq.true&order=sort.asc,name.asc'));let rows=[];
+  for(let o=0;;o+=1000){const r=await get('questions?select=id,cat,answer,hints,explains,image_url,image_source,image_credit,updated_at&active=eq.true&order=id.asc&offset='+o+'&limit=1000');rows=rows.concat(r);if(r.length<1000)break}
+  if(!cats.length||!rows.length)return;
+  const sig=rows.length+':'+cats.length+':'+rows.reduce((m,r)=>r.updated_at>m?r.updated_at:m,'')+':'+cats.map(c=>c.name+c.image_url+c.emoji+c.world).join('|').length+':'+cats.reduce((h,c)=>(h*31+[...c.name+c.image_url+c.emoji+c.world].reduce((a,ch)=>a+ch.charCodeAt(0),0))%1e9,7);
+  if(sig===BANKSIG)return;
+  const ok=new Set(cats.map(c=>c.name)),bank={};cats.forEach(c=>bank[c.name]=[]);
+  rows.forEach(r=>{if(ok.has(r.cat)&&Array.isArray(r.hints)&&r.hints.length===5)bank[r.cat].push({id:r.id,cat:r.cat,a:r.answer,h:r.hints,e:Array.isArray(r.explains)&&r.explains.length===5?r.explains:['','','','',''],image:r.image_url||'',imageSource:r.image_source||'',imageCredit:r.image_credit||'',lad:1})});
+  Object.keys(bank).forEach(k=>{if(!bank[k].length)delete bank[k]});
+  try{localStorage.setItem(BANKKEY,JSON.stringify({sig,bank,cats}))}catch{return}
+  if(['home','cats'].includes(S.view)&&!document.querySelector('dialog[open]')&&document.activeElement?.tagName!=='INPUT'){S.picked=S.picked.filter(c=>bank[c]);put(STORE,S);location.reload()}
+  else toast('وصل تحديث للأسئلة · يتطبق مع المباراة القادمة')}catch{}}
+refreshBank();
 
 /* ───── الجولة التعريفية ───── */
 let tStep=0,tLevel=0;
