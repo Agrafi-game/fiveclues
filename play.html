@@ -50,7 +50,7 @@ kbd{font:700 11px/1 ui-monospace,Consolas,monospace;border:2px solid currentColo
 .btn.icon{width:46px;min-height:46px;padding:0;border-radius:50%;font-size:19px}
 .link{background:none;border:0;cursor:pointer;font-weight:700;color:var(--soft);padding:8px 10px;border-radius:10px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#ffffff55}
 .link:hover{color:#fff}
-input[type=text],select,textarea{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:12px;padding:10px 12px;width:100%;font-weight:700}
+input[type=text],input[type=password],select,textarea{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:12px;padding:10px 12px;width:100%;font-weight:700}
 
 /* الهيكل */
 .top{max-width:1160px;margin:auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -278,6 +278,11 @@ button.chip{cursor:pointer}.chip u{text-decoration:none;opacity:.75;font-size:13
 .mebar{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:14px}
 .cat .cimg{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;border:2.5px solid var(--ink)}
 .brow h3 .cimg{width:1.9em;height:1.9em;object-fit:cover;border-radius:9px;border:2.5px solid var(--ink);vertical-align:middle;margin-inline-end:6px}
+.acct label{display:block;font-weight:800;margin-top:10px}.acct label input{margin-top:4px}
+.credbox{display:flex;align-items:center;gap:14px;border:3px solid var(--ink);border-radius:18px;padding:12px 16px;background:var(--sun);box-shadow:0 5px 0 var(--ink);margin:12px 0}
+.credbox b{font-size:44px;line-height:1}.credbox span{font-weight:800}
+.pkgs{display:grid;gap:8px}.pkg{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;border:2.5px solid var(--ink);border-radius:14px;padding:8px 12px;background:#fff}
+.pkg span{font-weight:800;color:var(--mut)}
 body.player .top{display:none}
 body.player .wrap{max-width:1500px;padding:clamp(12px,2.2vw,36px)}
 .phead{display:flex;justify-content:space-between;align-items:center;margin-bottom:clamp(8px,1.6vh,18px)}
@@ -315,6 +320,7 @@ body.player .wrap{max-width:1500px;padding:clamp(12px,2.2vw,36px)}
   <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="t">خمس تلميحات</span></div>
   <div class="tools">
     <button class="btn sm" id="screenBtn" hidden><span class="dot" id="screenDot"></span>شاشة اللاعبين</button>
+    <button class="btn sm" id="acctBtn" hidden>👤 دخول</button>
     <button class="btn icon sm" id="soundBtn" aria-label="الصوت">🔊</button>
     <button class="btn icon sm" id="tourBtn" aria-label="كيف نلعب">؟</button>
     <details class="menu" id="menu"><summary class="btn icon sm" aria-label="القائمة">⋯</summary>
@@ -326,7 +332,7 @@ body.player .wrap{max-width:1500px;padding:clamp(12px,2.2vw,36px)}
         <button data-m="ladder">دليل سلّم التلميحات</button>
         <button data-m="stats">نتائج الاختبار والتصدير</button>
         <button data-m="screen">مساعدة شاشة اللاعبين</button>
-        <small>خمس تلميحات · Beta 1.6 · البيانات تبقى في متصفحك</small>
+        <small>خمس تلميحات · Beta 1.7 · البيانات تبقى في متصفحك</small>
       </div>
     </details>
   </div>
@@ -339,13 +345,13 @@ body.player .wrap{max-width:1500px;padding:clamp(12px,2.2vw,36px)}
 <dialog id="screenDlg" aria-label="شاشة اللاعبين"></dialog>
 <dialog id="adjDlg" aria-label="تعديل النقاط"></dialog>
 <dialog id="roomDlg" aria-label="غرفة اللاعبين"></dialog>
+<dialog id="acctDlg" class="acct" aria-label="الحساب"></dialog>
 
 <script id="bank" type="application/json">{}</script>
 <script id="cats" type="application/json">null</script>
 <script>
 'use strict';
 if(location.hostname.endsWith('fiveclues.net')&&/\.html$/.test(location.pathname))history.replaceState(null,'',location.pathname.replace(/(^|\/)index\.html$/,'$1').replace(/\.html$/,'')+location.search+location.hash);
-if(/access_token=|[#&]type=(signup|recovery|invite|magiclink)|error_code=/.test(location.hash)&&/^https?:$/.test(location.protocol))location.replace(new URL(location.hostname.endsWith('fiveclues.net')?'admin':'admin.html',location.href.split('#')[0]).href+location.hash);
 const ROOM=location.hash.match(/^#room-([a-z0-9]{10})-([0-2])$/);
 const PLAYER=location.hash.startsWith('#players-')||!!ROOM;
 addEventListener('hashchange',()=>location.reload());
@@ -382,16 +388,16 @@ const archOf=c=>Object.values(ARCH).find(a=>a.c.includes(c))||ARCH.thing;
 const DEMO={a:'الساعة الرملية',h:['ضيّقة من منتصفها','زجاج بداخله حبيبات','ترافق بعض ألعاب الطاولة','تقلبها لتبدأ من جديد','رمل ينزل ليحسب الوقت']};
 
 /* ───── عناصر مشتركة بين الهوست وشاشة اللاعبين ───── */
-const SB='https://wetkpzfqgtcljexepgyy.supabase.co',SBKEY='sb_publishable_NX3nHl9lTUSLOhgP-HQNxw_SiNukEzC',BANKKEY='fiveclues-bank-v1';
+const SB='https://wetkpzfqgtcljexepgyy.supabase.co',SBKEY='sb_publishable_NX3nHl9lTUSLOhgP-HQNxw_SiNukEzC',CATKEY='fiveclues-cats-v1',MODE='play',ONLINE=MODE==='host';
 let BANK=JSON.parse($('#bank').textContent),CATS=JSON.parse($('#cats').textContent||'null'),BANKSIG='';
-try{const c=JSON.parse(localStorage.getItem(BANKKEY)||'null');if(c&&c.bank&&Object.keys(c.bank).length&&Array.isArray(c.cats)){BANK=c.bank;CATS=c.cats;BANKSIG=c.sig||''}}catch{}
+if(ONLINE){try{localStorage.removeItem('fiveclues-bank-v1');const c=JSON.parse(localStorage.getItem(CATKEY)||'null');if(c&&Array.isArray(c.cats)&&c.cats.length){CATS=c.cats;BANKSIG=c.sig||''}}catch{}}
 const byId=Object.fromEntries(Object.values(BANK).flat().map(q=>[q.id,q]));
 const CIMG=Object.fromEntries((CATS||[]).filter(c=>c.image_url).map(c=>[c.name,c.image_url]));
 const okImg=u=>typeof u==='string'&&(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u)||(u.startsWith(SB+'/storage/v1/object/public/')&&!/["'<>\s]/.test(u)));
 const preImg=u=>{if(okImg(u)&&u.startsWith('http')){const i=new Image();i.crossOrigin='anonymous';i.src=u}};
 if(location.protocol==='https:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 const cimg=(c,u)=>okImg(u??CIMG[c])?`<img class="cimg" src="${u??CIMG[c]}" alt="" loading="lazy" decoding="async"${(u??CIMG[c]).startsWith('http')?' crossorigin="anonymous"':''}>`:'';
-const LITE=!Object.keys(BANK).length;
+const LITE=MODE==='play';
 const TIMER=60000;
 /* ───── الغرفة: اتصال خفيف (MQTT فوق WebSocket) بين الهوست وجوالات اللاعبين ───── */
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -525,17 +531,18 @@ if(PLAYER||LITE){
 }else{
 /* ═════════ صفحة الهوست ═════════ */
 const WORLDS0=[["⚔️","الأنمي",["الأنميات","شخصيات الأنمي"]],["🎮","الألعاب",["ألعاب الفيديو","شخصيات ألعاب الفيديو"]],["🎬","سينما وتلفزيون",["المسلسلات التركية","المسلسلات العالمية","الأفلام العالمية","الممثلون العالميون","الممثلون الأتراك"]],["⚽","الرياضة",["لاعبو كرة القدم","الأندية العالمية","قوانين كرة القدم","المصطلحات الرياضية","الرياضات المختلفة","البطولات الرياضية","الملاعب الرياضية","مدربو كرة القدم"]],["🌿","طبيعة وعلوم",["الحيوانات","الظواهر الطبيعية","جسم الإنسان","الفضاء والفلك","المواد والخامات","النباتات والأشجار"]],["💡","الحياة اليومية",["الأشياء اليومية","الأماكن اليومية","المهن والوظائف","أشياء من الماضي","الإشارات والرموز","العلامات التجارية","المنتجات الشهيرة","المأكولات اليومية"]],["💻","التقنية",["العالم الرقمي","الاختراعات","الأجهزة الإلكترونية"]],["🌍","جغرافيا وثقافة",["الدول","المدن","الأكلات السعودية والعالمية","المعالم العالمية","الثقافة السعودية","الألعاب الشعبية والجماعية","المطاعم"]],["🧪","مختبر الأفكار",["ردود فعل الجسم","المفاهيم المالية","المفاهيم غير الملموسة"]],["🚗","السيارات",["شركات السيارات","موديلات السيارات","قطع السيارات"]],["🎥","صنّاع المحتوى",["اليوتيوبرز السعوديون"]]];
-const WORLDS=CATS?(()=>{const m=new Map();CATS.filter(c=>BANK[c.name]).forEach(c=>{const k=c.world||'أخرى';if(!m.has(k))m.set(k,[c.emoji||'🗂️',k,[]]);m.get(k)[2].push(c.name)});return[...m.values()]})():WORLDS0.map(w=>[w[0],w[1],w[2].filter(c=>BANK[c])]).filter(w=>w[2].length);
+const WORLDS=CATS?(()=>{const m=new Map();CATS.filter(c=>ONLINE||BANK[c.name]).forEach(c=>{const k=c.world||'أخرى';if(!m.has(k))m.set(k,[c.emoji||'🗂️',k,[]]);m.get(k)[2].push(c.name)});return[...m.values()]})():WORLDS0.map(w=>[w[0],w[1],w[2].filter(c=>BANK[c])]).filter(w=>w[2].length);
 const EMO=CATS?Object.fromEntries(CATS.map(c=>[c.name,c.emoji||'🗂️'])):Object.fromEntries(WORLDS.flatMap(w=>w[2].map(c=>[c,w[0]])));
 const SIZES={s:{c:3,s:4,n:'سريعة',t:'١٢ سؤالًا'},m:{c:4,s:4,n:'عادية',t:'١٦ سؤالًا'},l:{c:6,s:6,n:'كاملة',t:'٣٦ سؤالًا'}};
 const STORE='fiveclues-v3',OLD='fiveclues-private-v2';
-const blank=()=>({v:5,view:'home',teams:['الفريق الأزرق','الفريق الأحمر'],size:'m',picked:[],board:{},first:null,rolls:[0,0],played:[],log:[],scores:[0,0],cur:null,level:0,closed:false,winner:null,out:[false,false],world:-1,deadline:0,pausedMs:null,adj:[0,0],room:null,players:[]});
+const blank=()=>({v:5,view:'home',teams:['الفريق الأزرق','الفريق الأحمر'],size:'m',picked:[],board:{},first:null,rolls:[0,0],played:[],log:[],scores:[0,0],cur:null,level:0,closed:false,winner:null,out:[false,false],world:-1,deadline:0,pausedMs:null,adj:[0,0],room:null,players:[],qs:{},gid:null,fin:false});
 function load(k,f){try{const x=localStorage.getItem(k);return x?JSON.parse(x):f}catch{return f}}
 function put(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
 let S=load(STORE,null);
-function valid(s){try{return s&&s.v===5&&SIZES[s.size]&&s.picked.every(c=>BANK[c])&&Object.values(s.board).flat().every(id=>byId[id])&&(!s.cur||byId[s.cur])&&['home','cats','draw','board','q','end'].includes(s.view)}catch{return false}}
+if(ONLINE&&S&&S.qs&&typeof S.qs==='object')try{Object.values(S.qs).flat().forEach(q=>{q.lad=1;byId[q.id]=q})}catch{}
+function valid(s){try{return s&&s.v===5&&SIZES[s.size]&&s.picked.every(c=>ONLINE?CATS.some(k=>k.name===c):BANK[c])&&Object.values(s.board).flat().every(id=>byId[id])&&(!s.cur||byId[s.cur])&&['home','cats','draw','board','q','end'].includes(s.view)}catch{return false}}
 if(!valid(S))S=blank();
-S.adj??=[0,0];S.players??=[];S.room??=null;if(S.pausedMs===undefined)S.pausedMs=null;
+S.adj??=[0,0];S.players??=[];S.room??=null;S.qs??={};S.gid??=null;S.fin??=false;if(S.pausedMs===undefined)S.pausedMs=null;
 let notes=load(STORE+'-notes',null)??load(OLD+'-notes',[]),prior=load(STORE+'-sessions',null)??load(OLD+'-sessions',[]),seen=load(STORE+'-seen',null)??load(OLD+'-seen',{});
 if(!Array.isArray(notes))notes=[];if(!Array.isArray(prior))prior=[];if(!seen||typeof seen!=='object')seen={};
 let rolling=false,FX={},lastView=null,shown=S.scores.slice();
@@ -630,6 +637,7 @@ function render(){
  if(v==='draw'&&FX.roll){rollCube('cube0',S.rolls[0],0);rollCube('cube1',S.rolls[1],220)}
  if(FX.closed&&S.winner!==null)FXC.burst(150,S.winner?['#ff4d7d','#fff','#ffd23f']:['#19b5fe','#fff','#ffd23f'],S.winner?.25:.75,.2);
  if(v==='end'&&vc&&lastView){FXC.rain();sfx('fanfare')}
+ if(v==='end'&&ONLINE&&S.gid&&!S.fin&&sess){S.fin=true;put(STORE,S);rpc('finish_game',{p_id:S.gid,p_scores:S.scores,p_teams:S.teams}).catch(()=>{})}
  lastView=v;FX={};
 }
 
@@ -675,7 +683,7 @@ function act(a){switch(a){
  case'toDraw':if(S.picked.length===sz().c){S.view='draw';roll();scrollTo(0,0)}break;
  case'reroll':if(!rolling)roll();break;
  case'editCats':S.first=null;S.view='cats';sfx('tap');change();break;
- case'begin':{if(rolling||S.first===null)break;const b=makeBoard();if(!b){toast('غيّر فئة: الأسئلة ما تكفي');S.view='cats';change();break}S.board=b;S.played=[];S.log=[];S.scores=[0,0];shown=[0,0];S.view='board';sfx('go');change();break}
+ case'begin':{if(rolling||S.first===null||busy)break;if(ONLINE){beginOnline();break}const b=makeBoard();if(!b){toast('غيّر فئة: الأسئلة ما تكفي');S.view='cats';change();break}S.board=b;S.played=[];S.log=[];S.scores=[0,0];shown=[0,0];S.view='board';sfx('go');change();break}
  case'timer':if(S.view==='q'&&!S.closed&&timeLeft()>0){if(S.pausedMs==null)S.pausedMs=timeLeft();else{S.deadline=Date.now()+S.pausedMs;S.pausedMs=null}sfx('tap');save();paintClock(timeLeft(),S.pausedMs==null)}break;
  case'reportImage':{const q=Q();if(q&&S.closed){notes.push({id:q.id,cat:q.cat,answer:q.a,type:'صورة غير مطابقة',imageSource:q.imageSource||'',note:'',time:new Date().toISOString()});toast('حُفظ بلاغ الصورة');change()}break}
  case'reveal':if(S.view==='q'&&!S.closed&&S.level<4){S.level++;startClock();FX.flip=S.level;sfx('reveal',S.level);change()}break;
@@ -775,22 +783,64 @@ $('#roomDlg').addEventListener('click',e=>{const pl=e.target.closest('[data-pl]'
 setInterval(()=>{if(net?.up&&S.room)pubNet(S.view==='q'&&!S.closed&&S.pausedMs==null&&Math.floor(Date.now()/1000)%4===0)},1000);
 if(S.room){S.players.forEach(x=>x.on=false);connectRoom()}
 
-/* ───── بنك الأسئلة من قاعدة البيانات ───── */
-async function refreshBank(){if(!/^https:/.test(SB))return;
- const get=async p=>{const r=await fetch(SB+'/rest/v1/'+p,{headers:{apikey:SBKEY,Authorization:'Bearer '+SBKEY}});if(!r.ok)throw new Error(r.status);return r.json()};
- const head=async t=>{const r=await fetch(SB+'/rest/v1/'+t+'?select=updated_at&active=eq.true&order=updated_at.desc&limit=1',{headers:{apikey:SBKEY,Authorization:'Bearer '+SBKEY,Prefer:'count=exact'}});if(!r.ok)throw new Error(r.status);const j=await r.json();return(r.headers.get('content-range')||'').split('/')[1]+'@'+(j[0]?.updated_at||'')};
- try{const sig='s3:'+await head('questions')+':'+await head('categories');
-  if(sig===BANKSIG)return;
-  const cats=(await get('categories?select=name,emoji,world,image_url,sort&active=eq.true&order=sort.asc,name.asc'));let rows=[];
-  for(let o=0;;o+=1000){const r=await get('questions?select=id,cat,answer,aliases,hints,explains,image_url,image_source,image_credit&active=eq.true&order=id.asc&offset='+o+'&limit=1000');rows=rows.concat(r);if(r.length<1000)break}
-  if(!cats.length||!rows.length)return;
-  const ok=new Set(cats.map(c=>c.name)),bank={};cats.forEach(c=>bank[c.name]=[]);
-  rows.forEach(r=>{if(ok.has(r.cat)&&Array.isArray(r.hints)&&r.hints.length===5)bank[r.cat].push({id:r.id,cat:r.cat,a:r.answer,aliases:Array.isArray(r.aliases)?r.aliases:[],h:r.hints,e:Array.isArray(r.explains)&&r.explains.length===5?r.explains:['','','','',''],image:r.image_url||'',imageSource:r.image_source||'',imageCredit:r.image_credit||'',lad:1})});
-  Object.keys(bank).forEach(k=>{if(!bank[k].length)delete bank[k]});
-  try{localStorage.setItem(BANKKEY,JSON.stringify({sig,bank,cats}))}catch{return}
-  if(['home','cats'].includes(S.view)&&!document.querySelector('dialog[open]')&&document.activeElement?.tagName!=='INPUT'){S.picked=S.picked.filter(c=>bank[c]);put(STORE,S);location.reload()}
-  else toast('وصل تحديث للأسئلة · يتطبق مع المباراة القادمة')}catch{}}
-refreshBank();
+/* ───── الحساب والرصيد ───── */
+const PAY=false;
+let sess=null,credits=null,isAdm=false,busy=false,acctMode='in',PKGS=null;
+try{sess=JSON.parse(localStorage.getItem('fc-admin-sess'))}catch{}
+const keepSess=x=>{sess=x;try{x?localStorage.setItem('fc-admin-sess',JSON.stringify(x)):localStorage.removeItem('fc-admin-sess')}catch{}};
+async function authReq(path,body){const r=await fetch(SB+'/auth/v1/'+path,{method:'POST',headers:{apikey:SBKEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.msg||j.error_description||j.message||'err');return j}
+async function sbq(path,{method='GET',body}={}){if(sess&&sess.expires_at*1000-Date.now()<60000){try{keepSess(await authReq('token?grant_type=refresh_token',{refresh_token:sess.refresh_token}))}catch{keepSess(null)}}
+ const r=await fetch(SB+path,{method,headers:{apikey:SBKEY,Authorization:'Bearer '+(sess?.access_token||SBKEY),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+ const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch{}if(!r.ok)throw new Error(j?.message||t||String(r.status));return j}
+const rpc=(fn,args)=>sbq('/rest/v1/rpc/'+fn,{method:'POST',body:args||{}});
+function paintAcct(){const b=$('#acctBtn');if(!ONLINE){b.hidden=true;return}b.hidden=false;b.textContent=!sess?'👤 دخول':isAdm?'🎟 أدمن':'🎟 '+(credits??'…')+' لعبة'}
+async function loadProfile(){if(!ONLINE)return;if(sess){try{const r=await sbq('/rest/v1/profiles?select=credits,name&user_id=eq.'+sess.user.id);credits=r[0]?.credits??0;isAdm=!!(await rpc('is_admin'))}catch{}}if(!sess){credits=null;isAdm=false}paintAcct();if($('#acctDlg').open)openAccount()}
+const sar=h=>(h/100).toFixed(h%100?2:0)+' ريال';
+async function openAccount(msg=''){const d=$('#acctDlg');
+ if(!sess)d.innerHTML=`<button class="x" data-close>✕</button><h2>${acctMode==='in'?'تسجيل الدخول':'حساب جديد'}</h2>${msg?`<p><b>${esc(msg)}</b></p>`:''}<p style="color:var(--mut)">${acctMode==='in'?'ادخل بحسابك لتبدأ مباراة.':'أول لعبة مجانية، وبعدها تشتري رصيد ألعاب.'}</p>
+<form id="acctForm">${acctMode==='up'?'<label>الاسم<input type="text" id="aName" maxlength="40" required></label>':''}<label>الإيميل<input type="text" inputmode="email" id="aEmail" required autocomplete="username" dir="ltr"></label><label>كلمة السر<input type="password" id="aPass" required minlength="8" autocomplete="${acctMode==='in'?'current-password':'new-password'}" dir="ltr"></label>
+<div class="row" style="margin-top:14px"><button class="btn primary" style="flex:1">${acctMode==='in'?'دخول':'إنشاء الحساب'}</button><button type="button" class="btn" data-acct="swap">${acctMode==='in'?'حساب جديد':'عندي حساب'}</button></div></form>`;
+ else{if(!PKGS){try{PKGS=await sbq('/rest/v1/packages?select=*&active=eq.true&order=sort')}catch{PKGS=[]}}
+  d.innerHTML=`<button class="x" data-close>✕</button><h2>حسابي</h2>${msg?`<p><b>${esc(msg)}</b></p>`:''}<p style="color:var(--mut);margin:0" dir="ltr">${esc(sess.user.email)}</p>
+<div class="credbox"><b class="num">${isAdm?'∞':credits??0}</b><span>${isAdm?'حساب أدمن: تلعب بلا خصم من الرصيد':'لعبة في رصيدك · كل مباراة تخصم لعبة'}</span></div>
+<h3 style="margin:14px 0 8px">اشترِ ألعابًا</h3><div class="pkgs">${PKGS.map(p=>`<div class="pkg"><b>${esc(p.name)}</b><span class="num">${sar(p.price_halalas)}</span><button class="btn sm primary" data-buy="${esc(p.id)}" ${PAY?'':'disabled'}>${PAY?'اشترِ':'قريبًا'}</button></div>`).join('')}</div>
+${PAY?'':'<p style="color:var(--mut)">الدفع الإلكتروني يتفعّل قريبًا.</p>'}
+<div class="row" style="margin-top:16px"><button class="btn sm" data-acct="out">تسجيل الخروج</button></div>`}
+ if(!d.open)d.showModal()}
+const authMsg=m=>/Invalid login/i.test(m)?'الإيميل أو كلمة السر غير صحيحة':/not confirmed/i.test(m)?'أكّد إيميلك أولًا من الرسالة اللي وصلتك':/already registered/i.test(m)?'هذا الإيميل له حساب. سجّل الدخول.':/rate limit|security purposes/i.test(m)?'محاولات كثيرة. انتظر دقيقة وجرّب.':/at least|weak/i.test(m)?'كلمة السر قصيرة أو ضعيفة (8 أحرف على الأقل)':'تعذّر الطلب. جرّب مرة ثانية.';
+$('#acctBtn').onclick=()=>openAccount();
+$('#acctDlg').addEventListener('submit',async e=>{e.preventDefault();const email=$('#aEmail').value.trim(),password=$('#aPass').value,btn=e.target.querySelector('.btn.primary');btn.disabled=true;
+ try{if(acctMode==='in'){keepSess(await authReq('token?grant_type=password',{email,password}));await loadProfile();$('#acctDlg').close();toast('أهلًا بك');sfx('pick')}
+  else{const j=await authReq('signup',{email,password,data:{name:$('#aName').value.trim()}});if(j.access_token){keepSess(j);await loadProfile();$('#acctDlg').close();toast('تم إنشاء حسابك · عندك لعبة مجانية')}else{acctMode='in';openAccount('أرسلنا رسالة تأكيد لإيميلك. افتحها واضغط الرابط، وترجع هنا مسجّل الدخول.')}}}
+ catch(err){toast(authMsg(err.message));sfx('wrong')}finally{btn.disabled=false}});
+$('#acctDlg').addEventListener('click',async e=>{const a=e.target.closest('[data-acct]')?.dataset.acct;
+ if(a==='swap'){acctMode=acctMode==='in'?'up':'in';openAccount()}
+ if(a==='out'){try{await sbq('/auth/v1/logout',{method:'POST'})}catch{}keepSess(null);credits=null;isAdm=false;paintAcct();openAccount()}});
+async function beginOnline(){if(!sess){openAccount('سجّل دخولك لتبدأ المباراة. أول لعبة مجانية.');return}
+ busy=true;toast('نجهّز المباراة…');
+ try{const r=await rpc('start_game',{p_cats:S.picked,p_per:sz().s,p_exclude:Object.keys(seen).slice(-800)});
+  const b={};for(const c of S.picked)b[c]=r.bank[c].map(q=>{q.lad=1;byId[q.id]=q;return q.id});
+  Object.assign(S,{qs:r.bank,gid:r.game_id,fin:false,board:b,played:[],log:[],scores:[0,0],view:'board'});credits=r.credits;shown=[0,0];sfx('go');change();paintAcct()}
+ catch(e){const m=String(e.message||'');
+  if(/no_credits/.test(m))openAccount('رصيدك خلص. اشترِ ألعابًا لتبدأ مباراة جديدة.');
+  else if(/login_required|JWT|permission denied/i.test(m)){keepSess(null);paintAcct();openAccount('سجّل دخولك لتبدأ المباراة.')}
+  else if(/not_enough/.test(m)){toast('غيّر فئة: الأسئلة ما تكفي');S.view='cats';change()}
+  else toast('تعذّر بدء المباراة. تأكد من الإنترنت وجرّب.')}
+ finally{busy=false}}
+/* رابط تأكيد الإيميل يرجع هنا ومعه الجلسة */
+if(ONLINE&&/access_token=/.test(location.hash)){const p=new URLSearchParams(location.hash.slice(1)),at=p.get('access_token'),rt=p.get('refresh_token');history.replaceState(null,'',location.pathname);
+ if(at&&rt)fetch(SB+'/auth/v1/user',{headers:{apikey:SBKEY,Authorization:'Bearer '+at}}).then(r=>r.ok?r.json():null).then(u=>{if(u&&u.id){keepSess({access_token:at,refresh_token:rt,expires_at:Math.floor(Date.now()/1000)+(+p.get('expires_in')||3600),user:u});toast('تم تأكيد حسابك · عندك لعبة مجانية');loadProfile()}}).catch(()=>{})}
+else if(ONLINE&&/error_description=/.test(location.hash)){history.replaceState(null,'',location.pathname);setTimeout(()=>toast('رابط التأكيد منتهي. سجّل الدخول أو اطلب رابطًا جديدًا.'),600)}
+paintAcct();loadProfile();
+
+/* ───── تحديث الفئات من قاعدة البيانات ───── */
+async function refreshCats(){if(!ONLINE)return;const H={apikey:SBKEY,Authorization:'Bearer '+SBKEY};
+ try{const r=await fetch(SB+'/rest/v1/categories?select=updated_at&active=eq.true&order=updated_at.desc&limit=1',{headers:{...H,Prefer:'count=exact'}});if(!r.ok)return;const j=await r.json();
+  const sig='c1:'+(r.headers.get('content-range')||'').split('/')[1]+'@'+(j[0]?.updated_at||'');if(sig===BANKSIG)return;
+  const r2=await fetch(SB+'/rest/v1/categories?select=name,emoji,world,image_url,sort&active=eq.true&order=sort.asc,name.asc',{headers:H});if(!r2.ok)return;const cats=await r2.json();if(!cats.length)return;
+  try{localStorage.setItem(CATKEY,JSON.stringify({sig,cats}))}catch{return}
+  if(['home','cats'].includes(S.view)&&!document.querySelector('dialog[open]')&&document.activeElement?.tagName!=='INPUT'){S.picked=S.picked.filter(c=>cats.some(k=>k.name===c));put(STORE,S);location.reload()}}catch{}}
+refreshCats();
 
 /* ───── الجولة التعريفية ───── */
 let tStep=0,tLevel=0;
