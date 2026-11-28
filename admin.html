@@ -57,6 +57,7 @@ dialog{border:3px solid var(--ink);border-radius:22px;padding:20px;width:min(520
 <dialog id="dlg"></dialog>
 <script>
 'use strict';
+if(location.hostname.endsWith('fiveclues.net')&&/\.html$/.test(location.pathname))history.replaceState(null,'',location.pathname.replace(/(^|\/)index\.html$/,'$1').replace(/\.html$/,'')+location.search+location.hash);
 const SB='https://wetkpzfqgtcljexepgyy.supabase.co',KEY='sb_publishable_NX3nHl9lTUSLOhgP-HQNxw_SiNukEzC';
 const $=s=>document.querySelector(s),app=$('#app');
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

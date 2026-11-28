@@ -344,7 +344,8 @@ body.player .wrap{max-width:1500px;padding:clamp(12px,2.2vw,36px)}
 <script id="cats" type="application/json">null</script>
 <script>
 'use strict';
-if(/access_token=|[#&]type=(signup|recovery|invite|magiclink)|error_code=/.test(location.hash)&&/^https?:$/.test(location.protocol))location.replace(new URL('admin.html',location.href.split('#')[0]).href);
+if(location.hostname.endsWith('fiveclues.net')&&/\.html$/.test(location.pathname))history.replaceState(null,'',location.pathname.replace(/(^|\/)index\.html$/,'$1').replace(/\.html$/,'')+location.search+location.hash);
+if(/access_token=|[#&]type=(signup|recovery|invite|magiclink)|error_code=/.test(location.hash)&&/^https?:$/.test(location.protocol))location.replace(new URL(location.hostname.endsWith('fiveclues.net')?'admin':'admin.html',location.href.split('#')[0]).href+location.hash);
 const ROOM=location.hash.match(/^#room-([a-z0-9]{10})-([0-2])$/);
 const PLAYER=location.hash.startsWith('#players-')||!!ROOM;
 addEventListener('hashchange',()=>location.reload());
@@ -726,7 +727,7 @@ const sb=$('#soundBtn');sb.textContent=SFX.on?'🔊':'🔇';sb.onclick=()=>{sb.t
 let net=null,netKey='',netTry=0,netT=0;
 const JOINKEY=STORE+'-joinurl';
 function roomLabel(){const n=S.players.length;return S.room?`👥 الغرفة · ${n?n+' لاعب':'بانتظار اللاعبين'}`:'👥 ادعُ اللاعبين برابط'}
-function joinBase(){const c=load(JOINKEY,'');if(c)return c;return /^https?:$/.test(location.protocol)?new URL('play.html',location.href.split('#')[0]).href:'https://fiveclues.net/play.html'}
+function joinBase(){const c=load(JOINKEY,'');if(c)return c;return /^https?:$/.test(location.protocol)?new URL(location.hostname.endsWith('fiveclues.net')?'play':'play.html',location.href.split('#')[0]).href:'https://fiveclues.net/play'}
 function joinLink(){const b=joinBase();return b&&S.room?b.split('#')[0]+'#room-'+S.room.id+'-'+S.room.b:''}
 function netState(){const st=publicState(),q=S.view==='q'&&S.closed?Q():null;
  if(q)st.aq={id:q.id,a:q.a,image:q.image||''};
