@@ -326,7 +326,7 @@ body.player .wrap{max-width:1500px;padding:clamp(12px,2.2vw,36px)}
         <button data-m="ladder">دليل سلّم التلميحات</button>
         <button data-m="stats">نتائج الاختبار والتصدير</button>
         <button data-m="screen">مساعدة شاشة اللاعبين</button>
-        <small>خمس تلميحات · Beta 1.5 · البيانات تبقى في متصفحك</small>
+        <small>خمس تلميحات · Beta 1.6 · البيانات تبقى في متصفحك</small>
       </div>
     </details>
   </div>
@@ -341,6 +341,7 @@ body.player .wrap{max-width:1500px;padding:clamp(12px,2.2vw,36px)}
 <dialog id="roomDlg" aria-label="غرفة اللاعبين"></dialog>
 
 <script id="bank" type="application/json">{}</script>
+<script id="cats" type="application/json">null</script>
 <script>
 'use strict';
 if(/access_token=|[#&]type=(signup|recovery|invite|magiclink)|error_code=/.test(location.hash)&&/^https?:$/.test(location.protocol))location.replace(new URL('admin.html',location.href.split('#')[0]).href);
@@ -381,12 +382,14 @@ const DEMO={a:'الساعة الرملية',h:['ضيّقة من منتصفها',
 
 /* ───── عناصر مشتركة بين الهوست وشاشة اللاعبين ───── */
 const SB='https://wetkpzfqgtcljexepgyy.supabase.co',SBKEY='sb_publishable_NX3nHl9lTUSLOhgP-HQNxw_SiNukEzC',BANKKEY='fiveclues-bank-v1';
-let BANK=JSON.parse($('#bank').textContent),CATS=null,BANKSIG='';
+let BANK=JSON.parse($('#bank').textContent),CATS=JSON.parse($('#cats').textContent||'null'),BANKSIG='';
 try{const c=JSON.parse(localStorage.getItem(BANKKEY)||'null');if(c&&c.bank&&Object.keys(c.bank).length&&Array.isArray(c.cats)){BANK=c.bank;CATS=c.cats;BANKSIG=c.sig||''}}catch{}
 const byId=Object.fromEntries(Object.values(BANK).flat().map(q=>[q.id,q]));
 const CIMG=Object.fromEntries((CATS||[]).filter(c=>c.image_url).map(c=>[c.name,c.image_url]));
 const okImg=u=>typeof u==='string'&&(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u)||(u.startsWith(SB+'/storage/v1/object/public/')&&!/["'<>\s]/.test(u)));
-const cimg=(c,u)=>okImg(u??CIMG[c])?`<img class="cimg" src="${u??CIMG[c]}" alt="" loading="lazy">`:'';
+const preImg=u=>{if(okImg(u)&&u.startsWith('http')){const i=new Image();i.crossOrigin='anonymous';i.src=u}};
+if(location.protocol==='https:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const cimg=(c,u)=>okImg(u??CIMG[c])?`<img class="cimg" src="${u??CIMG[c]}" alt="" loading="lazy" decoding="async"${(u??CIMG[c]).startsWith('http')?' crossorigin="anonymous"':''}>`:'';
 const LITE=!Object.keys(BANK).length;
 const TIMER=60000;
 /* ───── الغرفة: اتصال خفيف (MQTT فوق WebSocket) بين الهوست وجوالات اللاعبين ───── */
@@ -410,7 +413,7 @@ function MQ(url,o){const te=new TextEncoder,td=new TextDecoder;let ws,buf=new Ui
   sub:t=>send(0x82,[0,1,...str(t),0]),close(){dead=true;try{ws.close()}catch{}},get up(){return up}}}
 const chips=(pl,i,o={})=>(pl||[]).filter(x=>x.team===i).map(x=>`<${o.btn?'button type="button" data-pl="'+esc(x.id)+'" title="انقله للفريق الثاني"':'span'} class="chip ${i?'b':'a'} ${x.on===false?'off':''} ${o.me===x.id?'me':''}">${esc(x.name)}${o.btn?'<u>⇄</u>':''}</${o.btn?'button':'span'}>`).join('');
 const rosterCols=(pl,o)=>(pl||[]).length?`<div class="col">${chips(pl,0,o)}</div><div class="col">${chips(pl,1,o)}</div>`:'';
-const pic=(q,cls='')=>okImg(q?.image)?`<img class="${cls}" src="${q.image}" alt="" loading="lazy">`:'';
+const pic=(q,cls='')=>okImg(q?.image)?`<img class="${cls}" src="${q.image}"${q.image.startsWith('http')?' crossorigin="anonymous"':''} decoding="async" alt="" loading="lazy">`:'';
 function paintClock(ms,running){const w=document.getElementById('clk');if(!w)return;const sec=Math.ceil(ms/1000);w.style.setProperty('--t',ms/TIMER);w.classList.toggle('warn',running&&ms>0&&ms<=5000);w.classList.toggle('over',ms===0);document.getElementById('clkT').textContent=ms===0?'انتهى الوقت':running?sec+' ث':'⏸ '+sec+' ث'}
 function reviewHTML(items,teams){return items.length?`<section class="card review"><h3>ملخّص الأسئلة</h3><ol class="rev">${items.map(r=>{const q=byId[r.id];return q?`<li class="${r.w===0?'wa':r.w===1?'wb':''}">${pic(q)}<div><b>${esc(q.a)}</b><small>${r.w==null?'بدون نقاط':esc(teams[r.w])+' · +'+r.p}</small></div></li>`:''}).join('')}</ol></section>`:''}
 function clueCard(i,text,state,ex=''){return `<li class="clue l${5-i} ${state}"><div class="pt num">${5-i}</div><div class="tx">${text}${ex}</div></li>`}
@@ -642,7 +645,7 @@ function roll(){let a,b;do{a=1+rnd(6);b=1+rnd(6)}while(a===b);S.rolls=[a,b];S.fi
  sfx('dice');setTimeout(()=>sfx('land'),640);setTimeout(()=>sfx('land'),860);
  setTimeout(()=>{rolling=false;change();sfx('winner');FXC.burst(70,undefined,S.first?.28:.72,.45)},CALM?300:1900)}
 function startQ(slot){const [i,j]=slot.split('-').map(Number),id=S.board[S.picked[i]]?.[j];if(!byId[id]||S.played.includes(id))return;
- Object.assign(S,{cur:id,level:0,closed:false,winner:null,out:[false,false],view:'q'});startClock();S.played.push(id);seen[id]={time:new Date().toISOString(),solved:false};FX.flip=0;sfx('go');setTimeout(()=>sfx('reveal',0),260);change();scrollTo(0,0)}
+ Object.assign(S,{cur:id,level:0,closed:false,winner:null,out:[false,false],view:'q'});startClock();preImg(byId[id]?.image);S.played.push(id);seen[id]={time:new Date().toISOString(),solved:false};FX.flip=0;sfx('go');setTimeout(()=>sfx('reveal',0),260);change();scrollTo(0,0)}
 function closeQ(w){if(S.view!=='q'||S.closed)return;const q=Q();if(w!==null&&S.out[w])return;const pts=w===null?0:5-S.level;if(w!==null)S.scores[w]+=pts;
  S.pausedMs=timeLeft();S.closed=true;S.winner=w;S.log.push({id:q.id,cat:q.cat,answer:q.a,level:S.level,winner:w,team:w===null?'':S.teams[w],points:pts,lad:!!q.lad,wrong:S.out.filter(Boolean).length,time:new Date().toISOString()});
  seen[q.id]={time:new Date().toISOString(),solved:w!==null};FX.closed=true;sfx(w===null?'none':'correct');change()}
@@ -723,7 +726,7 @@ const sb=$('#soundBtn');sb.textContent=SFX.on?'🔊':'🔇';sb.onclick=()=>{sb.t
 let net=null,netKey='',netTry=0,netT=0;
 const JOINKEY=STORE+'-joinurl';
 function roomLabel(){const n=S.players.length;return S.room?`👥 الغرفة · ${n?n+' لاعب':'بانتظار اللاعبين'}`:'👥 ادعُ اللاعبين برابط'}
-function joinBase(){const c=load(JOINKEY,'');if(c)return c;return /^https?:$/.test(location.protocol)?new URL('play.html',location.href.split('#')[0]).href:'http://fiveclues.net/play.html'}
+function joinBase(){const c=load(JOINKEY,'');if(c)return c;return /^https?:$/.test(location.protocol)?new URL('play.html',location.href.split('#')[0]).href:'https://fiveclues.net/play.html'}
 function joinLink(){const b=joinBase();return b&&S.room?b.split('#')[0]+'#room-'+S.room.id+'-'+S.room.b:''}
 function netState(){const st=publicState(),q=S.view==='q'&&S.closed?Q():null;
  if(q)st.aq={id:q.id,a:q.a,image:q.image||''};
@@ -774,11 +777,12 @@ if(S.room){S.players.forEach(x=>x.on=false);connectRoom()}
 /* ───── بنك الأسئلة من قاعدة البيانات ───── */
 async function refreshBank(){if(!/^https:/.test(SB))return;
  const get=async p=>{const r=await fetch(SB+'/rest/v1/'+p,{headers:{apikey:SBKEY,Authorization:'Bearer '+SBKEY}});if(!r.ok)throw new Error(r.status);return r.json()};
- try{const cats=(await get('categories?select=name,emoji,world,image_url,sort&active=eq.true&order=sort.asc,name.asc'));let rows=[];
-  for(let o=0;;o+=1000){const r=await get('questions?select=id,cat,answer,aliases,hints,explains,image_url,image_source,image_credit,updated_at&active=eq.true&order=id.asc&offset='+o+'&limit=1000');rows=rows.concat(r);if(r.length<1000)break}
-  if(!cats.length||!rows.length)return;
-  const sig='a2:'+rows.length+':'+cats.length+':'+rows.reduce((m,r)=>r.updated_at>m?r.updated_at:m,'')+':'+cats.map(c=>c.name+c.image_url+c.emoji+c.world).join('|').length+':'+cats.reduce((h,c)=>(h*31+[...c.name+c.image_url+c.emoji+c.world].reduce((a,ch)=>a+ch.charCodeAt(0),0))%1e9,7);
+ const head=async t=>{const r=await fetch(SB+'/rest/v1/'+t+'?select=updated_at&active=eq.true&order=updated_at.desc&limit=1',{headers:{apikey:SBKEY,Authorization:'Bearer '+SBKEY,Prefer:'count=exact'}});if(!r.ok)throw new Error(r.status);const j=await r.json();return(r.headers.get('content-range')||'').split('/')[1]+'@'+(j[0]?.updated_at||'')};
+ try{const sig='s3:'+await head('questions')+':'+await head('categories');
   if(sig===BANKSIG)return;
+  const cats=(await get('categories?select=name,emoji,world,image_url,sort&active=eq.true&order=sort.asc,name.asc'));let rows=[];
+  for(let o=0;;o+=1000){const r=await get('questions?select=id,cat,answer,aliases,hints,explains,image_url,image_source,image_credit&active=eq.true&order=id.asc&offset='+o+'&limit=1000');rows=rows.concat(r);if(r.length<1000)break}
+  if(!cats.length||!rows.length)return;
   const ok=new Set(cats.map(c=>c.name)),bank={};cats.forEach(c=>bank[c.name]=[]);
   rows.forEach(r=>{if(ok.has(r.cat)&&Array.isArray(r.hints)&&r.hints.length===5)bank[r.cat].push({id:r.id,cat:r.cat,a:r.answer,aliases:Array.isArray(r.aliases)?r.aliases:[],h:r.hints,e:Array.isArray(r.explains)&&r.explains.length===5?r.explains:['','','','',''],image:r.image_url||'',imageSource:r.image_source||'',imageCredit:r.image_credit||'',lad:1})});
   Object.keys(bank).forEach(k=>{if(!bank[k].length)delete bank[k]});
