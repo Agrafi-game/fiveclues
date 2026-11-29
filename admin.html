@@ -95,23 +95,31 @@ function shrink(file,max=720){return new Promise((res,rej)=>{const im=new Image(
 
 /* ───── الدخول ───── */
 let me=null,tab='s',cats=[],curCat='',qs=[],cur=null,search='';
-function loginView(mode='in',msg=''){$('#out').hidden=true;$('#who').textContent='';
- app.innerHTML=`<form class="card login" id="lf"><h2 style="margin:0 0 6px">${mode==='in'?'تسجيل الدخول':'تفعيل الدعوة'}</h2>
-<p class="muted" style="margin:0">${mode==='in'?'للأدمنز فقط. الحسابات تُضاف بدعوة من المالك.':'اكتب الإيميل اللي دعاك به المالك واختر كلمة سر لحسابك.'}</p>${msg?`<p><b>${esc(msg)}</b></p>`:''}
-${mode==='up'?'<label>الاسم</label><input type="text" id="nm" maxlength="40" required>':''}
-<label>الإيميل</label><input type="email" id="em" required autocomplete="username">
-<label>كلمة السر</label><input type="password" id="pw" required minlength="8" autocomplete="${mode==='in'?'current-password':'new-password'}">
-<div class="row" style="margin-top:16px"><button class="btn primary grow">${mode==='in'?'دخول':'تفعيل الحساب'}</button>${mode==='up'?'<button type="button" class="btn" id="sw">عندي حساب</button>':''}</div>${mode==='in'?'<p class="center" style="margin:12px 0 0"><button type="button" id="fg" style="background:none;border:0;cursor:pointer;color:var(--mut);font-weight:700;text-decoration:underline">نسيت كلمة السر؟</button></p>':''}</form>`;
- if($('#fg'))$('#fg').onclick=async()=>{const email=$('#em').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){toast('اكتب إيميلك في الخانة أولًا');$('#em').focus();return}try{await auth('recover',{email});toast('أرسلنا رابط إعادة التعيين إلى إيميلك')}catch(err){toast(err.message)}};
- if($('#sw'))$('#sw').onclick=()=>{history.replaceState(null,'',location.pathname);loginView('in')};
- $('#lf').onsubmit=async e=>{e.preventDefault();const email=$('#em').value.trim(),password=$('#pw').value;
-  try{if(mode==='in'){keep(await auth('token?grant_type=password',{email,password}));start()}
-   else{const j=await auth('signup',{email,password,data:{name:$('#nm').value.trim()}});if(j.access_token){keep(j);start()}else{history.replaceState(null,'',location.pathname);loginView('in','تم تفعيل الدعوة. افتح رسالة التأكيد في إيميلك ثم سجّل الدخول.')}}}
-  catch(err){toast(/not invited|Database error/i.test(err.message)?'هذا الإيميل غير مدعو. اطلب دعوة من مالك اللوحة.':/already registered/i.test(err.message)?'هذا الإيميل له حساب. سجّل الدخول.':err.message)}}}
+function loginView(msg='',email=''){$('#out').hidden=true;$('#who').textContent='';
+ const step=email?2:1;
+ app.innerHTML=`<form class="card login" id="lf"><h2 style="margin:0 0 6px">دخول الأدمن</h2>
+<p class="muted" style="margin:0">${step===1?'للإيميلات المعتمدة فقط. نرسل رمز تحقق إلى بريدك، بلا كلمة سر.':'أرسلنا رمز التحقق إلى <b dir="ltr">'+esc(email)+'</b>. اكتبه هنا.'}</p>
+<p id="lerr" style="margin:10px 0 0;font-weight:800" ${msg?'':'hidden'}>${esc(msg)}</p>
+${step===1?'<label>الإيميل</label><input type="email" id="em" required autocomplete="username" dir="ltr">'
+ :'<label>رمز التحقق</label><input type="text" id="cd" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" dir="ltr" style="letter-spacing:.3em;text-align:center;font-size:22px">'}
+<div class="row" style="margin-top:16px"><button class="btn primary grow">${step===1?'أرسل رمز التحقق':'دخول'}</button>${step===2?'<button type="button" class="btn" id="bk">تغيير الإيميل</button>':''}</div></form>`;
+ const err=m=>{const p=$('#lerr');p.textContent=m;p.hidden=!m};
+ if($('#bk'))$('#bk').onclick=()=>loginView();
+ ($('#em')||$('#cd')).focus();
+ $('#lf').onsubmit=async e=>{e.preventDefault();const btn=e.target.querySelector('.btn.primary');btn.disabled=true;err('');
+  try{
+   if(step===1){const em=$('#em').value.trim().toLowerCase();
+    const ok=await api('/rest/v1/rpc/admin_email_ok',{method:'POST',body:{p_email:em}});
+    if(!ok){err('هذا الإيميل غير معتمد لدخول اللوحة.');return}
+    await auth('otp',{email:em,create_user:true});loginView('',em)}
+   else{keep(await auth('verify',{type:'email',email,token:$('#cd').value.trim()}));start()}}
+  catch(x){const m=String(x.message);err(/expired|invalid/i.test(m)?'الرمز غير صحيح أو انتهت صلاحيته. اطلب رمزًا جديدًا.':/rate|security purposes|too many/i.test(m)?'طلبات كثيرة. انتظر قليلًا ثم حاول.':m)}
+  finally{btn.disabled=false}}}
 $('#out').onclick=async()=>{try{await api('/auth/v1/logout',{method:'POST'})}catch{}keep(null);loginView()};
 
-async function start(){if(!sess){loginView(location.hash==='#invite'?'up':'in');return}
- try{const u=sess.user,rows=await q('admins','user_id='+eq(u.id)+'&select=*');me=rows[0]||{role:'pending',email:u.email}}catch(e){keep(null);loginView('in','انتهت الجلسة، سجّل الدخول من جديد.');return}
+async function start(){if(location.hash)history.replaceState(null,'',location.pathname);if(!sess){loginView();return}
+ try{me=await api('/rest/v1/rpc/admin_me',{method:'POST',body:{}})}catch(e){keep(null);loginView('انتهت الجلسة، ادخل من جديد.');return}
+ if(!me){loginView('ادخل برمز التحقق للوصول إلى اللوحة.');return}
  $('#out').hidden=false;$('#who').textContent=(me.name||me.email)+' · '+({owner:'مالك',editor:'محرّر',pending:'موقوف'}[me.role]);
  if(me.role==='pending'){app.innerHTML=`<div class="card login center"><h2>الحساب موقوف</h2><p class="muted">حسابك موقوف حاليًا. اطلب من مالك اللوحة تفعيله من تبويب «الأدمنز».</p></div>`;return}
  await loadCats();render()}
@@ -205,13 +213,12 @@ function catDlg(c){const d=$('#dlg'),isNew=!c;c=c||{name:'',emoji:'',world:'',im
    d.close();if(curCat===c.name)curCat=name;await loadCats();render();toast('حُفظت الفئة')}catch(err){toast(err.message)}}}
 
 /* الأدمنز */
-function aView(rows,inv){const link=location.origin+location.pathname+'#invite';return `<div class="card" style="margin-bottom:14px"><h2 style="margin:0 0 4px">دعوة أدمن جديد</h2><p class="muted" style="margin:0 0 10px">لا أحد يقدر ينشئ حسابًا إلا من تدعوه هنا. أضف إيميله، ثم أرسل له رابط التفعيل ليختار كلمة سرّه.</p>
-<form id="invf" class="row"><input type="email" id="invE" class="grow" placeholder="إيميل الأدمن" required><input type="text" id="invN" class="grow" placeholder="الاسم (اختياري)" maxlength="40"><select id="invR" style="width:auto"><option value="editor">محرّر</option><option value="owner">مالك</option></select><button class="btn primary">دعوة</button></form>
-<div class="row" style="margin-top:12px"><input type="text" readonly value="${esc(link)}" class="grow" dir="ltr" style="text-align:left;font-size:14px" onfocus="this.select()"><button type="button" class="btn sm" data-copy="${esc(link)}">نسخ رابط التفعيل</button></div>
-${inv.length?`<h3 style="margin:16px 0 6px">دعوات لم تُفعَّل بعد (${inv.length})</h3><table><tbody>${inv.map(r=>`<tr><td>${esc(r.name)||'—'}</td><td dir="ltr" style="text-align:right">${esc(r.email)}</td><td><span class="pill ${r.role}">${r.role==='owner'?'مالك':'محرّر'}</span></td><td><button class="btn sm danger" data-uninv="${esc(r.email)}">إلغاء الدعوة</button></td></tr>`).join('')}</tbody></table>`:''}</div>
+function aView(rows,inv){return `<div class="card" style="margin-bottom:14px"><h2 style="margin:0 0 4px">إضافة إيميل أدمن</h2><p class="muted" style="margin:0 0 10px">الإيميلات المعتمدة هنا فقط تقدر تدخل اللوحة، وكل دخول برمز تحقق يصل إلى البريد نفسه. لا أحد غير المالك يقدر يضيف إيميلًا.</p>
+<form id="invf" class="row"><input type="email" id="invE" class="grow" placeholder="إيميل الأدمن" required><input type="text" id="invN" class="grow" placeholder="الاسم (اختياري)" maxlength="40"><input type="hidden" id="invR" value="editor"><button class="btn primary">إضافة</button></form>
+${inv.length?`<h3 style="margin:16px 0 6px">إيميلات معتمدة لم تدخل بعد (${inv.length})</h3><table><tbody>${inv.map(r=>`<tr><td>${esc(r.name)||'—'}</td><td dir="ltr" style="text-align:right">${esc(r.email)}</td><td><span class="pill ${r.role}">${r.role==='owner'?'مالك':'محرّر'}</span></td><td><button class="btn sm danger" data-uninv="${esc(r.email)}">إزالة</button></td></tr>`).join('')}</tbody></table>`:''}</div>
 <div class="card"><h2 style="margin:0 0 10px">الأدمنز الحاليون</h2>
 <table><thead><tr><th>الاسم</th><th>الإيميل</th><th>الدور</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)||'—'}</td><td dir="ltr" style="text-align:right">${esc(r.email)}</td><td><span class="pill ${r.role}">${{owner:'مالك',editor:'محرّر',pending:'موقوف'}[r.role]}</span></td>
-<td>${r.user_id===sess.user.id?'':`<div class="row">${r.role==='pending'?`<button class="btn sm primary" data-role="editor" data-u="${r.user_id}">تفعيل</button>`:''}${r.role==='editor'?`<button class="btn sm" data-role="owner" data-u="${r.user_id}">ترقية لمالك</button><button class="btn sm" data-role="pending" data-u="${r.user_id}">إيقاف</button>`:''}${r.role==='owner'?`<button class="btn sm" data-role="editor" data-u="${r.user_id}">تنزيل لمحرّر</button>`:''}<button class="btn sm danger" data-rm="${r.user_id}">حذف</button></div>`}</td></tr>`).join('')}</tbody></table></div>`}
+<td>${r.user_id===sess.user.id?'':`<div class="row">${r.role==='pending'?`<button class="btn sm primary" data-role="editor" data-u="${r.user_id}">تفعيل</button>`:''}${r.role==='editor'?`<button class="btn sm" data-role="pending" data-u="${r.user_id}">إيقاف</button>`:''}${r.role==='owner'?'':`<button class="btn sm danger" data-rm="${r.user_id}">حذف</button>`}</div>`}</td></tr>`).join('')}</tbody></table></div>`}
 
 /* الاستيراد */
 function iView(){return `<div class="card"><h2 style="margin:0 0 4px">استيراد بنك الأسئلة</h2><p class="muted" style="margin:0 0 12px">ارفع ملف <span dir="ltr">bank_export.json</span>. يضيف الفئات والأسئلة ويرفع الصور، ويكمل صور الأسئلة الموجودة اللي بلا صورة.</p>
