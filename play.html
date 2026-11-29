@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OmzyrJXEMnjh2PqA3MGgiouZpNaJV1wrGMreVvrLIQY='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wetkpzfqgtcljexepgyy.supabase.co; connect-src 'self' https://wetkpzfqgtcljexepgyy.supabase.co wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 wss://broker.hivemq.com:8884; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>خمس تلميحات</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -311,6 +313,30 @@ body.player .wrap{max-width:1500px;padding:clamp(12px,2.2vw,36px)}
   .tm{padding:6px 10px;border-radius:18px}.brand span.t{display:none}
   .sbars .l{grid-template-columns:1fr}
 }
+.ctl{display:grid;gap:14px}
+[data-world].chip{background:#ffffff26;color:#fff;border-width:3px;box-shadow:none;animation:none;font-size:inherit;padding:6px 14px;min-height:42px}
+[data-world].chip.on{background:#fff;color:var(--ink);box-shadow:0 3px 0 var(--ink)}
+.rate button{min-height:38px;padding-inline:14px}.note summary{padding:10px}.x{width:44px;height:44px}
+.card :focus-visible,dialog :focus-visible{outline-color:var(--ink)}
+@media(max-width:820px){
+  .panel.live{display:contents}
+  .panel.live .secret{order:-1;padding:8px 14px}.panel.live .secret h2{font-size:22px}
+  .panel.live .ctl{order:2;position:sticky;bottom:0;z-index:6;gap:8px;margin:0;padding:10px;background:var(--ink);border:3px solid #ffffff33;border-radius:20px;box-shadow:0 -6px 18px #0006}
+  .panel.live .ctl .btn.big{min-height:50px;padding-block:6px;font-size:20px}
+  .panel.live .judge{grid-template-columns:1fr 1fr;gap:8px}
+  .panel.live .jrow{grid-template-columns:minmax(0,1fr) 42px;gap:5px}
+  .panel.live .jrow .yes,.panel.live .jrow .no{min-height:52px}
+  .panel.live .jrow .yes{font-size:14px;padding-inline:8px;gap:4px;line-height:1.15;text-align:start}.panel.live .jrow .yes b{font-size:19px}
+  .panel.live .ctl .link{padding:6px 12px}
+  .qgrid{padding-bottom:0}
+}
+@media(max-height:480px){.panel.live .ctl{position:static}}
+@media(max-width:560px){
+  #screenBtn{display:none!important}.top{gap:8px}.tools{gap:6px}
+  .score{gap:8px}.score .tm,.score .tm.b{flex-direction:column;justify-content:center;gap:0;text-align:center;padding:6px 8px}
+  .score .tm .nm{white-space:normal;overflow-wrap:anywhere;font-size:13px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;max-width:100%}
+  .score .tm .sc{font-size:34px}
+}
 @media(max-width:460px){.catgrid{grid-template-columns:repeat(2,1fr)}.tiles{gap:6px}.tile{min-height:50px}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style>
@@ -352,6 +378,7 @@ body.player .wrap{max-width:1500px;padding:clamp(12px,2.2vw,36px)}
 <script id="bank" type="application/json">{}</script>
 <script id="cats" type="application/json">null</script>
 <script>
+if(top!==self){let ok=false;try{ok=top.location.origin===location.origin}catch{}if(!ok)document.documentElement.hidden=true}
 'use strict';
 if(location.hostname.endsWith('fiveclues.net')&&/\.html$/.test(location.pathname))history.replaceState(null,'',location.pathname.replace(/(^|\/)index\.html$/,'$1').replace(/\.html$/,'')+location.search+location.hash);
 const ROOM=location.hash.match(/^#room-([a-z0-9]{10})-([0-2])$/);
@@ -439,9 +466,17 @@ const cube=(id,v)=>`<div class="dicewrap" id="w${id}"><div class="tilt"><div cla
 function rollCube(id,v,delay){const el=document.getElementById(id);if(!el||CALM||!el.animate)return;const [x,y]=ANG[v],d=1500;
  el.animate([{transform:`rotateX(${x+1080}deg) rotateY(${y-1440}deg) rotateZ(540deg)`},{transform:`rotateX(${x}deg) rotateY(${y}deg) rotateZ(0deg)`}],{duration:d,delay,easing:'cubic-bezier(.12,.75,.25,1)',fill:'backwards'});
  el.closest('.dicewrap').animate([{transform:'translateY(-170px) scale(.75)',easing:'ease-in'},{transform:'translateY(0) scale(1.06,.9)',offset:.42,easing:'ease-out'},{transform:'translateY(-60px)',offset:.6,easing:'ease-in'},{transform:'translateY(0) scale(1.03,.95)',offset:.78,easing:'ease-out'},{transform:'translateY(-16px)',offset:.89,easing:'ease-in'},{transform:'translateY(0)'}],{duration:d,delay,fill:'backwards'})}
+const NUM=x=>Number.isFinite(+x)?Math.trunc(+x):0,W01=x=>x==null?null:(+x?1:0);
+function clean(s){s.scores=[NUM(s.scores?.[0]),NUM(s.scores?.[1])];s.rolls=[NUM(s.rolls?.[0]),NUM(s.rolls?.[1])];
+ for(const k of ['points','count','total','level','qid'])if(k in s)s[k]=NUM(s[k]);
+ for(const k of ['turn','first','winner','shake'])if(k in s)s[k]=W01(s[k]);
+ s.teams=[String(s.teams[0]??'').slice(0,40),String(s.teams[1]??'').slice(0,40)];
+ s.board=(Array.isArray(s.board)?s.board:[]).slice(0,8).map(b=>({...b,cat:String(b?.cat??''),emo:String(b?.emo??'').slice(0,16),used:(Array.isArray(b?.used)?b.used:[]).slice(0,8).map(u=>u&&typeof u==='object'?{...u,w:W01(u.w),p:NUM(u.p)}:(typeof u==='number'||typeof u==='boolean'?u:0))}));
+ s.review=(Array.isArray(s.review)?s.review:[]).slice(0,60).map(r=>({...r,id:String(r?.id??''),w:W01(r?.w),p:NUM(r?.p)}));
+ s.players=(Array.isArray(s.players)?s.players:[]).slice(0,60);return s}
 function diceHTML(s,rolling,done){return `<div class="dice2">${[0,1].map(i=>`<div class="die ${i?'b':'a'} ${done?(s.first===i?'win':'lose'):''}"><h3>${esc(s.teams[i])}</h3>${cube('cube'+i,s.rolls[i])}<div class="dval num ${done?'':'wait'}">${s.rolls[i]||''}</div></div>`).join('')}</div>`}
 function boardHTML(rows,interactive){const C=['l5','l1','l3','l2','l4','lx'];
- return `<section class="card">${rows.map((b,i)=>`<div class="brow"><h3>${cimg(b.cat,b.img||'')||b.emo||''} ${esc(b.cat)}</h3><div class="tiles ${C[i%6]}">${b.used.map((u,j)=>u?`<div class="tile used ${u.w===0?'wa':u.w===1?'wb':''}">${u.w==null?'—':'+'+u.p}</div>`:interactive?`<button class="tile" data-slot="${i}-${j}" aria-label="${esc(b.cat)} ${j+1}">${j+1}</button>`:`<div class="tile">${j+1}</div>`).join('')}</div></div>`).join('')}</section>`}
+ return `<section class="card">${rows.map((b,i)=>`<div class="brow"><h3>${cimg(b.cat,b.img||'')||esc(b.emo||'')} ${esc(b.cat)}</h3><div class="tiles ${C[i%6]}">${b.used.map((u,j)=>u?`<div class="tile used ${u.w===0?'wa':u.w===1?'wb':''}">${u.w==null?'—':'+'+u.p}</div>`:interactive?`<button class="tile" data-slot="${i}-${j}" aria-label="${esc(b.cat)} ${j+1}">${j+1}</button>`:`<div class="tile">${j+1}</div>`).join('')}</div></div>`).join('')}</section>`}
 
 /* ───── كونفيتي ───── */
 const FXC=(()=>{const cv=$('#fx'),c=cv.getContext('2d');let P=[],run=false,prev=0;
@@ -516,7 +551,7 @@ if(PLAYER||LITE){
   const mq=MQ(BROKERS[+ROOM[2]],{id:'fcp'+me.id+rid(4),will:[base+'/j',JSON.stringify({t:'bye',id:me.id})],
    up(){mq.sub(base+'/s');mq.pub(base+'/j',JSON.stringify({t:'hi',id:me.id}));if(joined)hello()},
    down(){if(!st)wait('انقطع الاتصال… نحاول من جديد')},
-   msg(t,x){const d=JSON.parse(x);if(d.t!=='state'||!d.s||!Array.isArray(d.s.teams))return;if(d.s.closedRoom){st=null;joined=false;wait('الهوست أغلق الغرفة');return}st=d.s;last=Date.now();paint()}});
+   msg(t,x){const d=JSON.parse(x);if(d.t!=='state'||!d.s||!Array.isArray(d.s.teams))return;if(d.s.closedRoom){st=null;joined=false;wait('الهوست أغلق الغرفة');return}st=clean(d.s);last=Date.now();paint()}});
   app.addEventListener('click',e=>{const j=e.target.closest('[data-join]');
    if(j){const name=$('#jn').value.trim().slice(0,16);if(!name){$('#jn').focus();return}me.name=name;me.room=ROOM[1];saveMe();joined=true;const t=+j.dataset.join;hello(t<0?null:t);wait('لحظة… ندخّلك الغرفة');setTimeout(paint,7000);return}
    if(e.target.closest('#swap')){const m=mine();if(m)hello(1-m.team)}});
@@ -593,8 +628,8 @@ function home(){return `<div class="home"><section class="hero"><div class="bars
 
 function cats(){const n=sz().c,full=S.picked.length===n,list=S.world<0?WORLDS.flatMap(w=>w[2]):WORLDS[S.world][2];
  return `<div class="pagehead"><button class="btn icon sm" data-act="home" aria-label="رجوع">→</button><h2>اختاروا ${n} فئات</h2></div>
-<div class="chips"><button class="chip ${S.world<0?'on':''}" data-world="-1">الكل</button>${WORLDS.map((w,i)=>`<button class="chip ${S.world===i?'on':''}" data-world="${i}">${w[0]} ${w[1]}</button>`).join('')}</div>
-<div class="catgrid">${list.map(c=>{const on=S.picked.includes(c);return `<button class="cat ${on?'on':''}" data-cat="${esc(c)}" ${!on&&full?'disabled':''} aria-pressed="${on}">${cimg(c)||`<b>${EMO[c]}</b>`}${esc(c)}</button>`}).join('')}</div>
+<div class="chips"><button class="chip ${S.world<0?'on':''}" data-world="-1">الكل</button>${WORLDS.map((w,i)=>`<button class="chip ${S.world===i?'on':''}" data-world="${i}">${esc(w[0])} ${esc(w[1])}</button>`).join('')}</div>
+<div class="catgrid">${list.map(c=>{const on=S.picked.includes(c);return `<button class="cat ${on?'on':''}" data-cat="${esc(c)}" ${!on&&full?'disabled':''} aria-pressed="${on}">${cimg(c)||`<b>${esc(EMO[c]||'')}</b>`}${esc(c)}</button>`}).join('')}</div>
 <div class="dock"><div><div class="pips" aria-label="${S.picked.length} من ${n}">${Array.from({length:n},(_,i)=>`<i class="${i<S.picked.length?'on':''}"></i>`).join('')}</div><button class="btn sm" data-act="random">🎲 عشوائي</button><button class="btn primary" data-act="toDraw" ${full?'':'disabled'}>التالي ←</button></div></div>`}
 
 function drawView(){const done=!rolling&&S.first!==null;
@@ -612,9 +647,9 @@ function question(){const q=Q();if(!q){S.view='board';return board()}
  let panel;
  if(!S.closed){
   panel=`<div class="secret"><small>🤫 الإجابة · لك وحدك</small><h2>${esc(q.a)}</h2>${q.aliases?.length?`<p>أو: ${esc(q.aliases.join('، '))}</p>`:''}</div>
-<button class="btn primary big full" data-act="reveal" ${S.level===4?'disabled':''}>${S.level===4?'آخر تلميح':'التلميح التالي'} <kbd>مسافة</kbd></button>
+<div class="ctl"><button class="btn primary big full" data-act="reveal" ${S.level===4?'disabled':''}>${S.level===4?'آخر تلميح':'التلميح التالي'} <kbd>مسافة</kbd></button>
 <div class="judge">${[0,1].map(i=>`<div class="jrow ${i?'b':'a'} ${S.out[i]?'isout':''}"><button class="btn yes" data-award="${i}" ${S.out[i]?'disabled':''}><span>${S.out[i]?'✗':'✓'} ${esc(S.teams[i])} <kbd>${i+1}</kbd></span><b class="num">+${val}</b></button><button class="btn no" data-wrong="${i}" title="${S.out[i]?'رجّعه للسؤال':'جاوب غلط: يطلع من هذا السؤال'}" aria-label="${esc(S.teams[i])} جاوب غلط">${S.out[i]?'↩':'✗'}</button></div>`).join('')}</div>
-<div class="row center"><button class="link" data-act="none">ما أحد عرفها <kbd>0</kbd></button></div>`;
+<div class="row center"><button class="link" data-act="none">ما أحد عرفها <kbd>0</kbd></button></div></div>`;
  }else{
   const r=S.log.find(x=>x.id===q.id);
   const im=pic(q,'apic'),src=/^https?:\/\//.test(q.imageSource||'')?q.imageSource:'',reported=notes.some(n=>n.id===q.id&&n.type==='صورة غير مطابقة');
@@ -624,7 +659,7 @@ function question(){const q=Q();if(!q){S.view='board';return board()}
 <div class="row center"><button class="link" data-act="undo">↩ تراجع</button>${im?`<button class="link" data-act="reportImage" ${reported?'disabled':''}>${reported?'✓ بُلّغ عن الصورة':'الصورة غلط؟'}</button>`:''}</div>
 <details class="note"><summary>ملاحظة على تلميح</summary><form id="noteForm"><select id="nHint">${q.h.map((h,i)=>`<option value="${i}">${i+1}. ${esc(h)}</option>`).join('')}</select><select id="nType">${['أصعب من مكانه','أسهل من مكانه','معلومة غير صحيحة','غامض أو محيّر','صياغة تحتاج تحسين','ممتاز'].map(t=>`<option>${t}</option>`).join('')}</select><textarea id="nText" rows="2" maxlength="600" placeholder="اقتراح بديل (اختياري)"></textarea><button class="btn sm" type="submit">حفظ</button></form></details>`;
  }
- return hostBar(S.closed?potCount(S.log.length,total()):potPts(val,FX.flip>0,true))+`<div class="qgrid"><div><span class="qcat">${EMO[q.cat]||''} ${esc(q.cat)}</span><ol class="ladder">${rows}</ol></div><aside class="panel">${panel}</aside></div>`}
+ return hostBar(S.closed?potCount(S.log.length,total()):potPts(val,FX.flip>0,true))+`<div class="qgrid"><div><span class="qcat">${esc(EMO[q.cat]||'')} ${esc(q.cat)}</span><ol class="ladder">${rows}</ol></div><aside class="panel ${S.closed?'':'live'}">${panel}</aside></div>`}
 
 function endView(){const tie=S.scores[0]===S.scores[1],w=S.scores[0]>S.scores[1]?0:1;
  return hostBar(potCount(S.log.length,total()))+`<section class="end"><div class="trophy">🏆</div><h1>${tie?'تعادل!':esc(S.teams[w])+' يفوز!'}</h1>
@@ -660,7 +695,7 @@ function startQ(slot){const [i,j]=slot.split('-').map(Number),id=S.board[S.picke
 function closeQ(w){if(S.view!=='q'||S.closed)return;const q=Q();if(w!==null&&S.out[w])return;const pts=w===null?0:5-S.level;if(w!==null)S.scores[w]+=pts;
  S.pausedMs=timeLeft();S.closed=true;S.winner=w;S.log.push({id:q.id,cat:q.cat,answer:q.a,level:S.level,winner:w,team:w===null?'':S.teams[w],points:pts,lad:!!q.lad,wrong:S.out.filter(Boolean).length,time:new Date().toISOString()});
  seen[q.id]={time:new Date().toISOString(),solved:w!==null};FX.closed=true;sfx(w===null?'none':'correct');change()}
-function undo(){const i=S.log.findIndex(x=>x.id===S.cur);if(i<0)return;const r=S.log[i];if(r.winner!==null)S.scores[r.winner]-=r.points;S.log.splice(i,1);S.closed=false;S.winner=null;change()}
+function undo(){const i=S.log.findIndex(x=>x.id===S.cur);if(i<0)return;const r=S.log[i];if(r.winner!==null)S.scores[r.winner]-=r.points;S.log.splice(i,1);S.closed=false;S.winner=null;if(S.pausedMs!=null&&S.pausedMs<10000)S.pausedMs=15000;change()}
 function next(){if(!S.closed)return;const done=S.log.length>=total();Object.assign(S,{cur:null,closed:false,level:0,winner:null,out:[false,false],view:done?'end':'board'});if(!done)sfx('go');change();scrollTo(0,0)}
 function archive(){if(S.log.length)prior.push({teams:S.teams,scores:S.scores,log:S.log,time:new Date().toISOString()})}
 function newMatch(keep){if(S.played.length&&S.view!=='end'&&!confirm('تبدأ مباراة جديدة؟ نتيجة المباراة الحالية تُحفظ في السجل.'))return;
@@ -708,7 +743,7 @@ setInterval(()=>{if(S.view!=='q'||S.closed)return;const ms=timeLeft();
  if(S.pausedMs==null){const sec=Math.ceil(ms/1000);if(sec<=5&&sec!==lastTick){lastTick=sec;sfx('tick')}}
  paintClock(ms,S.pausedMs==null)},200);
 /* ───── تعديل النقاط يدويًا ───── */
-function openAdj(){const d=$('#adjDlg');d.innerHTML=`<button class="x" data-close>✕</button><h2>تعديل النقاط يدويًا</h2><p>لتصحيح خطأ أو منح نقطة خارج الأسئلة.</p>${[0,1].map(i=>`<div class="adj"><span>${esc(S.teams[i])}</span><button class="btn icon sm" data-adj="${i}:-1" ${S.scores[i]?'':'disabled'} aria-label="نقص نقطة">−</button><span class="n num">${S.scores[i]}</span><button class="btn icon sm" data-adj="${i}:1" aria-label="زيادة نقطة">+</button></div>`).join('')}`;if(!d.open)d.showModal()}
+function openAdj(){const d=$('#adjDlg');d.innerHTML=`<button class="x" data-close aria-label="إغلاق">✕</button><h2>تعديل النقاط يدويًا</h2><p>لتصحيح خطأ أو منح نقطة خارج الأسئلة.</p>${[0,1].map(i=>`<div class="adj"><span>${esc(S.teams[i])}</span><button class="btn icon sm" data-adj="${i}:-1" ${S.scores[i]?'':'disabled'} aria-label="نقص نقطة">−</button><span class="n num">${S.scores[i]}</span><button class="btn icon sm" data-adj="${i}:1" aria-label="زيادة نقطة">+</button></div>`).join('')}`;if(!d.open)d.showModal()}
 $('#adjDlg').addEventListener('click',e=>{const a=e.target.closest('[data-adj]')?.dataset.adj;if(!a)return;const [i,dl]=a.split(':').map(Number);if(S.scores[i]+dl<0)return;S.scores[i]+=dl;S.adj[i]+=dl;sfx(dl>0?'pick':'unpick');change();openAdj()});
 
 /* ───── شاشة اللاعبين: الربط ───── */
@@ -726,11 +761,11 @@ setInterval(()=>{if(lastAck&&Date.now()-lastAck>4000){lastAck=0;$('#screenDot').
 function openScreen(){if(win&&!win.closed){win.focus();return}try{win=window.open(playerURL,'fiveCluesPlayers','popup,width=1280,height=760')}catch{}
  if(!win||win.closed)screenHelp('المتصفح منع فتح النافذة. افتحها في تبويب من الزر بالأسفل.');
  else setTimeout(()=>{if(!lastAck)screenHelp('الشاشة لم تتصل بعد. جرّب فتحها في تبويب، ويفضّل Chrome أو Edge.')},3500)}
-function screenHelp(msg=''){const d=$('#screenDlg');d.innerHTML=`<button class="x" data-close>✕</button><h2>📺 شاشة اللاعبين</h2>${msg?`<p><b>${esc(msg)}</b></p>`:''}
+function screenHelp(msg=''){const d=$('#screenDlg');d.innerHTML=`<button class="x" data-close aria-label="إغلاق">✕</button><h2>📺 شاشة اللاعبين</h2>${msg?`<p><b>${esc(msg)}</b></p>`:''}
 <p>نافذة ثانية تعرض التلميحات والنقاط فقط. الإجابات تبقى عندك.</p>
 <ul class="rules"><li><b>تلفزيون:</b> وصّل HDMI، اضغط <span dir="ltr">Win + P</span> واختر «توسيع»، اسحب النافذة للتلفزيون واضغط ملء الشاشة.</li><li><b>ديسكورد:</b> شارك نافذة «شاشة اللاعبين» فقط، لا سطح المكتب كله.</li><li><b>بدون شاشة ثانية:</b> اقرأ التلميحات بصوتك من جهازك.</li></ul>
 <div class="row" style="margin-top:16px"><a class="btn primary" href="${playerURL}" target="_blank" rel="noopener">افتحها في تبويب ↗</a></div>`;if(!d.open)d.showModal()}
-$('#screenBtn').onclick=openScreen;
+$('#screenBtn').onclick=openScreen;document.addEventListener('focusin',e=>{if(e.target.id==='roomLink')e.target.select()});
 const sb=$('#soundBtn');sb.textContent=SFX.on?'🔊':'🔇';sb.onclick=()=>{sb.textContent=SFX.toggle()?'🔊':'🔇';sfx('pick')};
 
 /* ───── الغرفة: رابط الدعوة واللاعبون ───── */
@@ -762,11 +797,11 @@ function connectRoom(){if(!S.room)return;net?.close();netKey='';const b=S.room.b
  clearTimeout(netT);netT=setTimeout(()=>{if(net&&!net.up&&fresh&&S.room&&netTry<2){netTry++;S.room.b=(b+1)%BROKERS.length;put(STORE,S);connectRoom()}},7000)}
 function openRoom(){const d=$('#roomDlg');if(!S.room){S.room={id:rid(10),b:0};put(STORE,S);connectRoom()}else if(!net)connectRoom();
  const link=joinLink(),base=joinBase();
- d.innerHTML=`<button class="x" data-close>✕</button><h2>👥 غرفة اللاعبين</h2>
+ d.innerHTML=`<button class="x" data-close aria-label="إغلاق">✕</button><h2>👥 غرفة اللاعبين</h2>
 ${!base?`<p><b>أول مرة فقط:</b> ارفع ملف <span dir="ltr">play.html</span> على أي استضافة، والصق رابطه هنا. اللاعبون يفتحونه من جوالاتهم.</p><form class="roomlink" id="joinUrlForm"><input type="text" id="joinUrl" placeholder="https://…/play.html" inputmode="url" required><button class="btn sm primary">حفظ</button></form>`
  :!net?.up?`<p><span class="netdot" id="netDot"></span>جارٍ إنشاء الغرفة…</p>`
  :`<p><span class="netdot on" id="netDot"></span>أرسل هذا الرابط للاعبين. كل واحد يكتب اسمه ويختار فريقه، ويشوف التلميحات والنقاط من جواله.</p>
-<div class="roomlink"><input type="text" readonly id="roomLink" value="${esc(link)}" onfocus="this.select()"><button class="btn sm primary" data-room="copy">نسخ</button>${navigator.share?'<button class="btn sm" data-room="share">مشاركة</button>':''}</div>`}
+<div class="roomlink"><input type="text" readonly id="roomLink" value="${esc(link)}"><button class="btn sm primary" data-room="copy">نسخ</button>${navigator.share?'<button class="btn sm" data-room="share">مشاركة</button>':''}</div>`}
 <div class="roomhd"><span>${esc(S.teams[0])}</span><span>${esc(S.teams[1])}</span></div>
 <div class="roster" data-roster="edit">${rosterCols(S.players,{btn:true})}</div>
 <p style="color:var(--mut);margin:12px 0 0">في الغرفة: <b id="roomCount">${S.players.length}</b> · اضغط اسم اللاعب لنقله للفريق الثاني.</p>
@@ -795,21 +830,21 @@ async function sbq(path,{method='GET',body}={}){if(sess&&sess.expires_at*1000-Da
  const r=await fetch(SB+path,{method,headers:{apikey:SBKEY,Authorization:'Bearer '+(sess?.access_token||SBKEY),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch{}if(!r.ok)throw new Error(j?.message||t||String(r.status));return j}
 const rpc=(fn,args)=>sbq('/rest/v1/rpc/'+fn,{method:'POST',body:args||{}});
-function paintAcct(){const b=$('#acctBtn');if(!ONLINE){b.hidden=true;return}b.hidden=false;b.textContent=!sess?'👤 دخول':isAdm?'🎟 أدمن':'🎟 '+(credits??'…')+' لعبة'}
+function paintAcct(){const b=$('#acctBtn');if(!ONLINE){b.hidden=true;return}b.hidden=false;b.textContent=!sess?'👤 دخول':isAdm?'🎟 أدمن':'🎟 '+(credits??'…')}
 async function loadProfile(){if(!ONLINE)return;if(sess){try{const r=await sbq('/rest/v1/profiles?select=credits,name&user_id=eq.'+sess.user.id);credits=r[0]?.credits??0;isAdm=!!(await rpc('is_admin'))}catch{}}if(!sess){credits=null;isAdm=false}paintAcct();if($('#acctDlg').open)openAccount()}
 const sar=h=>(h/100).toFixed(h%100?2:0)+' ريال';
 async function openAccount(msg=''){const d=$('#acctDlg');
- if(!sess)d.innerHTML=`<button class="x" data-close>✕</button><h2>${acctMode==='in'?'تسجيل الدخول':'حساب جديد'}</h2>${msg?`<p><b>${esc(msg)}</b></p>`:''}<p style="color:var(--mut)">${acctMode==='in'?'ادخل بحسابك لتبدأ مباراة.':'أول لعبة مجانية، وبعدها تشتري رصيد ألعاب.'}</p>
+ if(!sess)d.innerHTML=`<button class="x" data-close aria-label="إغلاق">✕</button><h2>${acctMode==='in'?'تسجيل الدخول':'حساب جديد'}</h2>${msg?`<p><b>${esc(msg)}</b></p>`:''}<p style="color:var(--mut)">${acctMode==='in'?'ادخل بحسابك لتبدأ مباراة.':'أول مباراة مجانية، وبعدها تشتري رصيد مباريات.'}</p>
 <form id="acctForm">${acctMode==='up'?'<label>الاسم<input type="text" id="aName" maxlength="40" required></label>':''}<label>الإيميل<input type="text" inputmode="email" id="aEmail" required autocomplete="username" dir="ltr"></label><p class="ferr" id="aErr" hidden></p><label>كلمة السر<input type="password" id="aPass" required minlength="8" autocomplete="${acctMode==='in'?'current-password':'new-password'}" dir="ltr"></label>
-<div class="row" style="margin-top:14px"><button class="btn primary" style="flex:1">${acctMode==='in'?'دخول':'إنشاء الحساب'}</button><button type="button" class="btn" data-acct="swap">${acctMode==='in'?'حساب جديد':'عندي حساب'}</button></div>${acctMode==='in'?'<div class="row center" style="margin-top:10px"><button type="button" class="link" style="color:var(--mut)" data-acct="forgot">نسيت كلمة المرور؟</button></div>':''}</form>`;
+<div class="row" style="margin-top:14px"><button class="btn primary" style="flex:1">${acctMode==='in'?'دخول':'إنشاء الحساب'}</button><button type="button" class="btn" data-acct="swap">${acctMode==='in'?'حساب جديد':'عندي حساب'}</button></div>${acctMode==='in'?'<div class="row center" style="margin-top:10px"><button type="button" class="link" style="color:var(--mut)" data-acct="forgot">نسيت كلمة السر؟</button></div>':''}</form>`;
  else{if(!PKGS){try{PKGS=await sbq('/rest/v1/packages?select=*&active=eq.true&order=sort')}catch{PKGS=[]}}
-  d.innerHTML=`<button class="x" data-close>✕</button><h2>حسابي</h2>${msg?`<p><b>${esc(msg)}</b></p>`:''}<p style="color:var(--mut);margin:0" dir="ltr">${esc(sess.user.email)}</p>
-<div class="credbox"><b class="num">${isAdm?'∞':credits??0}</b><span>${isAdm?'حساب أدمن: تلعب بلا خصم من الرصيد':'لعبة في رصيدك · كل مباراة تخصم لعبة'}</span></div>
-<h3 style="margin:14px 0 8px">اشترِ ألعابًا</h3><div class="pkgs">${PKGS.map(p=>`<div class="pkg"><b>${esc(p.name)}</b><span class="num">${sar(p.price_halalas)}</span><button class="btn sm primary" data-buy="${esc(p.id)}" ${PAY?'':'disabled'}>${PAY?'اشترِ':'قريبًا'}</button></div>`).join('')}</div>
+  d.innerHTML=`<button class="x" data-close aria-label="إغلاق">✕</button><h2>حسابي</h2>${msg?`<p><b>${esc(msg)}</b></p>`:''}<p style="color:var(--mut);margin:0" dir="ltr">${esc(sess.user.email)}</p>
+<div class="credbox"><b class="num">${isAdm?'∞':credits??0}</b><span>${isAdm?'حساب أدمن: تلعب بلا خصم من الرصيد':'مباراة في رصيدك · كل مباراة تخصم واحدة'}</span></div>
+<h3 style="margin:14px 0 8px">${PAY?'اشترِ مباريات':'باقات المباريات (قريبًا)'}</h3><div class="pkgs">${PKGS.map(p=>`<div class="pkg"><b>${esc(p.name)}</b><span class="num">${sar(p.price_halalas)}</span><button class="btn sm primary" data-buy="${esc(p.id)}" ${PAY?'':'disabled'}>${PAY?'اشترِ':'قريبًا'}</button></div>`).join('')}</div>
 ${PAY?'':'<p style="color:var(--mut)">الدفع الإلكتروني يتفعّل قريبًا.</p>'}
 <div class="row" style="margin-top:16px"><button class="btn sm" data-acct="out">تسجيل الخروج</button></div>`}
  if(!d.open)d.showModal()}
-const authMsg=m=>/invalid format|validate email|invalid.*email/i.test(m)?'صيغة البريد غير صحيحة':/Invalid login/i.test(m)?'الإيميل أو كلمة السر غير صحيحة':/not confirmed/i.test(m)?'أكّد إيميلك أولًا من الرسالة اللي وصلتك':/already registered/i.test(m)?'هذا الإيميل له حساب. سجّل الدخول.':/rate limit|security purposes/i.test(m)?'محاولات كثيرة. انتظر دقيقة وجرّب.':/at least|weak/i.test(m)?'كلمة السر قصيرة أو ضعيفة (8 أحرف على الأقل)':'تعذّر الطلب. جرّب مرة ثانية.';
+const authMsg=m=>/invalid format|validate email|invalid.*email/i.test(m)?'صيغة الإيميل غير صحيحة':/Invalid login/i.test(m)?'الإيميل أو كلمة السر غير صحيحة':/not confirmed/i.test(m)?'أكّد إيميلك أولًا من الرسالة اللي وصلتك':/already registered/i.test(m)?'هذا الإيميل له حساب. سجّل الدخول.':/rate limit|security purposes/i.test(m)?'محاولات كثيرة. انتظر دقيقة وجرّب.':/at least|weak/i.test(m)?'كلمة السر قصيرة أو ضعيفة (8 أحرف على الأقل)':'تعذّر الطلب. جرّب مرة ثانية.';
 $('#acctBtn').onclick=()=>openAccount();
 const aErr=(m,ok)=>{const p=$('#aErr');if(!p){toast(m);return}p.textContent=m;p.hidden=!m;p.classList.toggle('ok',!!ok);if(m&&!ok)sfx('wrong')};
 const okEmail=x=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x);
@@ -817,32 +852,39 @@ $('#acctDlg').addEventListener('submit',async e=>{e.preventDefault();
  if(e.target.id==='newPassForm'){const p=$('#nPass').value,btn=e.target.querySelector('.btn.primary');btn.disabled=true;
   try{await sbq('/auth/v1/user',{method:'PUT',body:{password:p}});$('#acctDlg').close();toast('تم تغيير كلمة السر');loadProfile()}catch(err){aErr(authMsg(String(err.message)))}finally{btn.disabled=false}return}
  const email=$('#aEmail').value.trim(),password=$('#aPass').value,btn=e.target.querySelector('.btn.primary');
- if(!okEmail(email)){aErr('صيغة البريد غير صحيحة. مثال: name@example.com');$('#aEmail').focus();return}
+ if(!okEmail(email)){aErr('صيغة الإيميل غير صحيحة. مثال: name@example.com');$('#aEmail').focus();return}
  aErr('');btn.disabled=true;
- try{if(acctMode==='in'){keepSess(await authReq('token?grant_type=password',{email,password}));await loadProfile();$('#acctDlg').close();toast('أهلًا بك');sfx('pick')}
-  else{const j=await authReq('signup',{email,password,data:{name:$('#aName').value.trim()}});if(j.access_token){keepSess(j);await loadProfile();$('#acctDlg').close();toast('تم إنشاء حسابك · عندك لعبة مجانية')}else{acctMode='in';openAccount('أرسلنا رسالة تأكيد لإيميلك. افتحها واضغط الرابط، وترجع هنا مسجّل الدخول.')}}}
+ try{if(acctMode==='in'){keepSess(await authReq('token?grant_type=password',{email,password}));await loadProfile();$('#acctDlg').close();toast('أهلًا بك');sfx('pick');if(pendingBegin&&S.view==='draw')beginOnline()}
+  else{const j=await authReq('signup',{email,password,data:{name:$('#aName').value.trim()}});if(j.access_token){keepSess(j);await loadProfile();$('#acctDlg').close();toast('تم إنشاء حسابك · عندك مباراة مجانية');if(pendingBegin&&S.view==='draw')beginOnline()}else{acctMode='in';openAccount('أرسلنا رسالة تأكيد لإيميلك. افتحها واضغط الرابط، وترجع هنا مسجّل الدخول.')}}}
  catch(err){aErr(authMsg(String(err.message)))}finally{btn.disabled=false}});
 $('#acctDlg').addEventListener('click',async e=>{const a=e.target.closest('[data-acct]')?.dataset.acct;
  if(a==='swap'){acctMode=acctMode==='in'?'up':'in';openAccount()}
- if(a==='forgot'){const email=$('#aEmail').value.trim();if(!okEmail(email)){aErr('اكتب بريدك في الخانة أولًا، ثم اضغط «نسيت كلمة المرور؟»');$('#aEmail').focus();return}
-  try{await authReq('recover',{email});aErr('أرسلنا رابط إعادة التعيين إلى بريدك. افتحه واختر كلمة سر جديدة.',true)}catch(err){aErr(authMsg(String(err.message)))}}
+ if(a==='forgot'){const email=$('#aEmail').value.trim();if(!okEmail(email)){aErr('اكتب إيميلك في الخانة أولًا، ثم اضغط «نسيت كلمة السر؟»');$('#aEmail').focus();return}
+  try{await authReq('recover',{email});aErr('أرسلنا رابط إعادة التعيين إلى إيميلك. افتحه واختر كلمة سر جديدة.',true)}catch(err){aErr(authMsg(String(err.message)))}}
  if(a==='out'){try{await sbq('/auth/v1/logout',{method:'POST'})}catch{}keepSess(null);credits=null;isAdm=false;paintAcct();openAccount()}});
-async function beginOnline(){if(!sess){openAccount('سجّل دخولك لتبدأ المباراة. أول لعبة مجانية.');return}
+let pendingBegin=false;
+async function beginOnline(){if(!sess){pendingBegin=true;acctMode='up';openAccount('أنشئ حسابك وابدأ · أول مباراة مجانية.');return}
+ pendingBegin=false;
  busy=true;toast('نجهّز المباراة…');
  try{const r=await rpc('start_game',{p_cats:S.picked,p_per:sz().s,p_exclude:Object.keys(seen).slice(-800)});
   const b={};for(const c of S.picked)b[c]=r.bank[c].map(q=>{q.lad=1;byId[q.id]=q;return q.id});
   Object.assign(S,{qs:r.bank,gid:r.game_id,fin:false,board:b,played:[],log:[],scores:[0,0],view:'board'});credits=r.credits;shown=[0,0];sfx('go');change();paintAcct()}
  catch(e){const m=String(e.message||'');
-  if(/no_credits/.test(m))openAccount('رصيدك خلص. اشترِ ألعابًا لتبدأ مباراة جديدة.');
+  if(/no_credits/.test(m))openAccount(PAY?'خلص رصيدك. اشترِ مباريات لتبدأ مباراة جديدة.':'خلص رصيدك، والدفع الإلكتروني لم يتفعّل بعد. نفعّله قريبًا.');
   else if(/login_required|JWT|permission denied/i.test(m)){keepSess(null);paintAcct();openAccount('سجّل دخولك لتبدأ المباراة.')}
   else if(/not_enough/.test(m)){toast('غيّر فئة: الأسئلة ما تكفي');S.view='cats';change()}
   else toast('تعذّر بدء المباراة. تأكد من الإنترنت وجرّب.')}
  finally{busy=false}}
+if(ONLINE)addEventListener('storage',e=>{if(e.key!=='fc-admin-sess')return;try{sess=e.newValue?JSON.parse(e.newValue):null}catch{sess=null}
+ if(sess){loadProfile().then(()=>{const d=$('#acctDlg');if(d.open)d.close();if(pendingBegin&&S.view==='draw')beginOnline()})}else{credits=null;paintAcct()}});
+/* الشاشة لا تنطفئ أثناء اللعب */
+let wl=null;async function keepAwake(){try{if(!wl&&navigator.wakeLock&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch{}}
+addEventListener('pointerdown',keepAwake,{passive:true});document.addEventListener('visibilitychange',keepAwake);
 /* رابط تأكيد الإيميل يرجع هنا ومعه الجلسة */
 if(ONLINE&&/access_token=/.test(location.hash)){const p=new URLSearchParams(location.hash.slice(1)),at=p.get('access_token'),rt=p.get('refresh_token');history.replaceState(null,'',location.pathname);
- if(at&&rt)fetch(SB+'/auth/v1/user',{headers:{apikey:SBKEY,Authorization:'Bearer '+at}}).then(r=>r.ok?r.json():null).then(u=>{if(u&&u.id){keepSess({access_token:at,refresh_token:rt,expires_at:Math.floor(Date.now()/1000)+(+p.get('expires_in')||3600),user:u});
+ if(at&&rt)fetch(SB+'/auth/v1/user',{headers:{apikey:SBKEY,Authorization:'Bearer '+at}}).then(r=>r.ok?r.json():null).then(u=>{if(u&&u.id){if(sess&&sess.user&&sess.user.id!==u.id&&!confirm('هذا الرابط يدخلك بحساب آخر ('+u.email+'). تكمل؟'))return;keepSess({access_token:at,refresh_token:rt,expires_at:Math.floor(Date.now()/1000)+(+p.get('expires_in')||3600),user:u});
    if(p.get('type')==='recovery'){const d=$('#acctDlg');d.innerHTML=`<h2>كلمة سر جديدة</h2><p style="color:var(--mut)" dir="ltr">${esc(u.email)}</p><form id="newPassForm"><label>كلمة السر الجديدة<input type="password" id="nPass" required minlength="8" autocomplete="new-password" dir="ltr"></label><p class="ferr" id="aErr" hidden></p><div class="row" style="margin-top:14px"><button class="btn primary" style="flex:1">حفظ</button></div></form>`;d.showModal()}
-   else toast('تم تأكيد حسابك · عندك لعبة مجانية');loadProfile()}}).catch(()=>{})}
+   else toast('تم تأكيد حسابك · عندك مباراة مجانية');loadProfile()}}).catch(()=>{})}
 else if(ONLINE&&/error_description=/.test(location.hash)){history.replaceState(null,'',location.pathname);setTimeout(()=>toast('رابط التأكيد منتهي. سجّل الدخول أو اطلب رابطًا جديدًا.'),600)}
 paintAcct();loadProfile();
 
@@ -873,7 +915,7 @@ $('#tourBtn').onclick=()=>{tStep=0;tLevel=0;tour()};
 
 /* ───── دليل السلّم ───── */
 function openLadder(){const d=$('#ladderDlg');
- d.innerHTML=`<button class="x" data-close>✕</button><h2>سلّم التلميحات</h2><p>كل سؤال مكتوب على خمس درجات ثابتة. كل درجة تضيّق دائرة الإجابات المحتملة، فالصعوبة تأتي من نوع المعلومة لا من غموض الصياغة.</p>
+ d.innerHTML=`<button class="x" data-close aria-label="إغلاق">✕</button><h2>سلّم التلميحات</h2><p>كل سؤال مكتوب على خمس درجات ثابتة. كل درجة تضيّق دائرة الإجابات المحتملة، فالصعوبة تأتي من نوع المعلومة لا من غموض الصياغة.</p>
 <div class="rungs">${RUNGS.map((r,i)=>`<div class="rung l${r.pts}"><div class="pt num">${r.pts}</div><div><b>${r.n}</b> <small>· يبقى بعدها: ${r.left} · الهدف: ${TARGETS[i]}% عرفوها</small><div style="font-size:14px;color:var(--mut)">${r.d}</div></div></div>`).join('')}</div>
 <h3 style="margin-top:18px">ماذا نكتب في كل درجة؟</h3>
 <div class="scroll"><table><thead><tr><th>النوع</th>${RUNGS.map(r=>`<th>${r.n} (${r.pts})</th>`).join('')}</tr></thead><tbody>${Object.values(ARCH).map(a=>`<tr><td><b>${a.n}</b></td>${a.f.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
@@ -889,7 +931,7 @@ function openStats(){const logs=allLogs().filter(x=>x.lad),ok=logs.filter(x=>x.w
  const cum=i=>logs.length?Math.round(100*logs.filter(x=>x.winner!==null&&x.level<=i).length/logs.length):null;
  const rates=k=>logs.filter(x=>x.rate===k).length;
  const d=$('#statsDlg');
- d.innerHTML=`<button class="x" data-close>✕</button><h2>نتائج الاختبار</h2><p>من كل المباريات على هذا المتصفح. توريك هل السلّم مضبوط فعلًا.</p>
+ d.innerHTML=`<button class="x" data-close aria-label="إغلاق">✕</button><h2>نتائج الاختبار</h2><p>من كل المباريات على هذا المتصفح. توريك هل السلّم مضبوط فعلًا.</p>
 <div class="stats4"><div class="stat">أسئلة لُعبت<b class="num">${logs.length}</b></div><div class="stat">إجابات صحيحة<b class="num">${ok.length}</b></div><div class="stat">بلا نقاط<b class="num">${logs.length-ok.length}</b></div><div class="stat">سهلة / مناسبة / صعبة<b class="num">${rates('easy')} / ${rates('ok')} / ${rates('hard')}</b></div></div>
 <h3>متى تُعرف الإجابة؟</h3><p>الخط الأسود هو الهدف. شريط أطول من الهدف يعني أن التلميحات أسهل من اللازم عند هذه الدرجة.</p>
 <div class="sbars">${RUNGS.map((r,i)=>{const p=cum(i);return `<div class="l l${r.pts}"><span><b>${r.n}</b> · ${r.pts} نقاط</span><div class="meter"><i style="width:${p??0}%"></i><u style="inset-inline-start:${TARGETS[i]}%"></u></div><span class="num">${p??'—'}% · الهدف ${TARGETS[i]}%</span></div>`}).join('')}</div>

@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Kl6wxeLGXFnH20ngJ6aMDzlxrBoIvr8tvMxQmjd3bkA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wetkpzfqgtcljexepgyy.supabase.co; connect-src 'self' https://wetkpzfqgtcljexepgyy.supabase.co wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 wss://broker.hivemq.com:8884; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>خمس تلميحات | لوحة الأدمن</title>
@@ -93,6 +95,8 @@ const safeKey=id=>/^[A-Za-z0-9_-]+$/.test(id)?id:'h'+[...id].reduce((h,c)=>Math.
 /* تصغير الصورة قبل الرفع */
 function shrink(file,max=720){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(new Error('تعذّر تحويل الصورة')),'image/jpeg',.86);URL.revokeObjectURL(im.src)};im.onerror=()=>rej(new Error('الملف ليس صورة صالحة'));im.src=URL.createObjectURL(file)})}
 
+if(top!==self){let ok=false;try{ok=top.location.origin===location.origin}catch{}if(!ok)document.documentElement.hidden=true}
+document.addEventListener('click',e=>{if(e.target.closest('[data-print]'))print();const c=e.target.closest('[data-shut]');if(c)c.closest('dialog').close()});
 /* ───── الدخول ───── */
 let me=null,tab='s',cats=[],curCat='',qs=[],cur=null,search='';
 function loginView(msg='',email=''){$('#out').hidden=true;$('#who').textContent='';
@@ -117,8 +121,8 @@ $('#out').onclick=async()=>{try{await api('/auth/v1/logout',{method:'POST'})}cat
 
 async function start(){
  if(location.hash.length>1){const p=new URLSearchParams(location.hash.slice(1));history.replaceState(null,'',location.pathname);
-  if(p.get('access_token')){try{const at=p.get('access_token'),r=await fetch(SB+'/auth/v1/user',{headers:{apikey:KEY,Authorization:'Bearer '+at}});if(!r.ok)throw 0;
-    keep({access_token:at,refresh_token:p.get('refresh_token'),expires_at:Math.floor(Date.now()/1000)+(+p.get('expires_in')||3600),user:await r.json()})}catch{loginView('تعذّر الدخول بهذا الرابط. اطلب رسالة جديدة.');return}}
+  if(p.get('access_token')){try{const at=p.get('access_token'),r=await fetch(SB+'/auth/v1/user',{headers:{apikey:KEY,Authorization:'Bearer '+at}});if(!r.ok)throw 0;const nu=await r.json();if(sess&&sess.user&&sess.user.id!==nu.id&&!confirm('هذا الرابط يدخلك بحساب آخر ('+nu.email+'). تكمل؟'))throw 0;
+    keep({access_token:at,refresh_token:p.get('refresh_token'),expires_at:Math.floor(Date.now()/1000)+(+p.get('expires_in')||3600),user:nu})}catch{loginView('تعذّر الدخول بهذا الرابط. اطلب رسالة جديدة.');return}}
   else if(p.get('error_description')){loginView('الرابط منتهي أو مستعمل. اطلب رسالة جديدة.');return}}
  if(!sess){loginView();return}
  try{me=await api('/rest/v1/rpc/admin_me',{method:'POST',body:{}})}catch(e){keep(null);loginView('انتهت الجلسة، ادخل من جديد.');return}
@@ -163,7 +167,7 @@ function invoice(r){const d=$('#dlg');d.innerHTML=`<div class="inv"><div class="
 <p class="muted" style="margin:4px 0 0">خمس تلميحات · fiveclues.net</p>
 <table><tbody><tr><th>تاريخ الطلب</th><td>${dt(r.created_at)}</td></tr><tr><th>تاريخ الدفع</th><td>${dt(r.paid_at)}</td></tr><tr><th>المشتري</th><td dir="ltr" style="text-align:right">${esc(r.email)}</td></tr><tr><th>البند</th><td>${esc(r.package_name)} · ${r.games} لعبة</td></tr><tr><th>وسيلة الدفع</th><td>${esc(r.gateway)||'—'}</td></tr><tr><th>مرجع العملية</th><td dir="ltr" style="text-align:right">${esc(r.gateway_ref)||'—'}</td></tr>${r.note?`<tr><th>ملاحظة</th><td>${esc(r.note)}</td></tr>`:''}</tbody></table>
 <p class="tot">الإجمالي: ${sar(r.amount_halalas)}</p><p class="muted" style="font-size:13px">هذا إيصال شراء وليس فاتورة ضريبية.</p>
-<div class="row noprint"><button class="btn primary" onclick="print()">طباعة / حفظ PDF</button><button class="btn" onclick="this.closest('dialog').close()">إغلاق</button></div></div>`;d.showModal()}
+<div class="row noprint"><button class="btn primary" data-print>طباعة / حفظ PDF</button><button class="btn" data-shut>إغلاق</button></div></div>`;d.showModal()}
 /* المستخدمون */
 function uView(){const t=uSearch.trim().toLowerCase(),rows=users.filter(u=>!t||u.email.toLowerCase().includes(t)||u.name.toLowerCase().includes(t));
  return `<div class="card"><div class="row" style="margin-bottom:10px"><h2 style="margin:0" class="grow">المستخدمون (${users.length})</h2><input type="search" id="uSr" placeholder="بحث بالإيميل أو الاسم" value="${esc(uSearch)}" style="max-width:280px"></div>
@@ -173,7 +177,7 @@ function grantDlg(u){const d=$('#dlg');d.innerHTML=`<form id="gf"><h2 style="mar
 <label>عدد الألعاب <small class="muted">(بالسالب للخصم)</small></label><input type="text" id="gN" inputmode="numeric" value="5" required>
 <label>المبلغ المستلم بالريال <small class="muted">(0 لو هدية)</small></label><input type="text" id="gA" inputmode="decimal" value="0">
 <label>ملاحظة</label><input type="text" id="gNote" maxlength="120" placeholder="مثل: تحويل بنكي">
-<div class="row" style="margin-top:14px"><button class="btn primary grow">تأكيد</button><button type="button" class="btn" onclick="this.closest('dialog').close()">إلغاء</button></div></form>`;d.showModal();
+<div class="row" style="margin-top:14px"><button class="btn primary grow">تأكيد</button><button type="button" class="btn" data-shut>إلغاء</button></div></form>`;d.showModal();
  $('#gf').onsubmit=async e=>{e.preventDefault();const n=parseInt($('#gN').value),a=Math.round((parseFloat($('#gA').value)||0)*100);if(!n){toast('اكتب عددًا صحيحًا');return}
   try{await api('/rest/v1/rpc/admin_grant',{method:'POST',body:{p_user:u.user_id,p_games:n,p_amount_halalas:a,p_note:$('#gNote').value.trim()}});d.close();toast('تم تحديث الرصيد');render()}catch(err){toast(err.message)}}}
 const thumb=(u,e='🖼️')=>u?`<img src="${esc(u)}" alt="" loading="lazy">`:`<span class="ph">${e}</span>`;
@@ -259,7 +263,7 @@ app.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)
   if(d.inv){invoice(purs.find(r=>r.id===d.inv));return}
   if(d.grant){grantDlg(users.find(u=>u.user_id===d.grant));return}
   if('csv' in d){const rows=[['رقم الفاتورة','تاريخ الطلب','تاريخ الدفع','الإيميل','الباقة','الألعاب','المبلغ','العملة','الحالة','الوسيلة','المرجع','ملاحظة'],...purs.map(r=>[r.invoice_no,r.created_at,r.paid_at||'',r.email,r.package_name,r.games,r.amount_halalas/100,r.currency,r.status,r.gateway,r.gateway_ref,r.note])];
-   const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='fiveclues-purchases.csv';a.click();return}
+   const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/^([=+@\-\t\r])/,"'$1").replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='fiveclues-purchases.csv';a.click();return}
   if(d.savepk){const tr=b.closest('tr'),g=k=>tr.querySelector(`[data-f="${k}"]`);const games=parseInt(g('games').value),price=Math.round(parseFloat(g('price').value)*100);if(!(games>0)||!(price>=0)){toast('تحقق من العدد والسعر');return}
    await patch('packages','id='+eq(d.savepk),{name:g('name').value.trim(),games,price_halalas:price,active:g('active').checked});toast('حُفظت الباقة');return}
   if(d.copy){try{await navigator.clipboard.writeText(d.copy)}catch{}toast('انتسخ الرابط');return}
