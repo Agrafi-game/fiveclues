@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JN2Gyk7vOR2y764xgpb5EzBj3TtzZCtXxS1T3XyK4k4='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wetkpzfqgtcljexepgyy.supabase.co; connect-src 'self' https://wetkpzfqgtcljexepgyy.supabase.co wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 wss://broker.hivemq.com:8884; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sVM2prRCvR/beNbvMBwclErhyZYP8I+ffBdgaGtBQhw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wetkpzfqgtcljexepgyy.supabase.co; connect-src 'self' https://wetkpzfqgtcljexepgyy.supabase.co wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 wss://broker.hivemq.com:8884; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>خمس تلميحات</title>
@@ -381,7 +381,7 @@ body.player .wrap{max-width:1500px;padding:clamp(12px,2.2vw,36px)}
 if(top!==self){let ok=false;try{ok=top.location.origin===location.origin}catch{}if(!ok)document.documentElement.hidden=true}
 'use strict';
 if(location.hostname.endsWith('fiveclues.net')&&/\.html$/.test(location.pathname))history.replaceState(null,'',location.pathname.replace(/(^|\/)index\.html$/,'$1').replace(/\.html$/,'')+location.search+location.hash);
-const ROOM=location.hash.match(/^#room-([a-z0-9]{10})-([0-2])$/);
+const ROOM=location.hash.match(/^#room-([a-z0-9]{22})-([0-2])$/);
 const PLAYER=location.hash.startsWith('#players-')||!!ROOM;
 addEventListener('hashchange',()=>location.reload());
 const $=s=>document.querySelector(s);
@@ -431,6 +431,13 @@ const TIMER=60000;
 /* ───── الغرفة: اتصال خفيف (MQTT فوق WebSocket) بين الهوست وجوالات اللاعبين ───── */
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt','wss://broker.hivemq.com:8884/mqtt'];
 const rid=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join('');
+async function box(K){const te=new TextEncoder,td=new TextDecoder,h=async x=>new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode(x)));
+ const topic='5clues/v2/'+Array.from((await h('5clues-topic|'+K)).slice(0,12),x=>x.toString(16).padStart(2,'0')).join('');
+ const key=await crypto.subtle.importKey('raw',await h('5clues-key|'+K),'AES-GCM',false,['encrypt','decrypt']);
+ const b64=u=>{let r='';for(let i=0;i<u.length;i+=8192)r+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(r)};
+ return{topic,
+  async seal(x){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,te.encode(x))),o=new Uint8Array(12+c.length);o.set(iv);o.set(c,12);return b64(o)},
+  async open(x){try{const u=Uint8Array.from(atob(x),c=>c.charCodeAt(0));return td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12)},key,u.subarray(12)))}catch{return null}}}}
 function MQ(url,o){const te=new TextEncoder,td=new TextDecoder;let ws,buf=new Uint8Array(0),ping,dead=false,up=false;
  const str=x=>{const b=te.encode(x);return[b.length>>8,b.length&255,...b]};
  const send=(h,body)=>{if(!ws||ws.readyState!==1)return false;let n=body.length;const l=[];do{const d=n%128;n=Math.floor(n/128);l.push(n?d|128:d)}while(n);
@@ -531,12 +538,13 @@ if(PLAYER||LITE){
  if(ROOM){
   /* لاعب دخل برابط الدعوة من جهازه */
   document.title='خمس تلميحات | الغرفة';
-  const base='5clues/v1/'+ROOM[1],ME='five-clues-me';
+  let base='',bx=null,byeX='',mq=null,lastN=0,rq=Promise.resolve();const ME='five-clues-me';
+  const sendJ=o=>{if(bx&&mq)bx.seal(JSON.stringify({...o,ts:Date.now()})).then(x=>mq.pub(base+'/j',x)).catch(()=>{})};
   let me=null;try{me=JSON.parse(localStorage.getItem(ME))}catch{}
   if(!me||!/^[a-z0-9]{8}$/.test(me.id||''))me={id:rid(8),name:'',room:''};
   let joined=me.room===ROOM[1]&&!!me.name,st=null,sentAt=0,formKey='';
   const saveMe=()=>{try{localStorage.setItem(ME,JSON.stringify(me))}catch{}};
-  const hello=team=>{sentAt=Date.now();mq.pub(base+'/j',JSON.stringify({t:'join',id:me.id,name:me.name,team:team??null}))};
+  const hello=team=>{sentAt=Date.now();sendJ({t:'join',id:me.id,name:me.name,team:team??null})};
   const mine=()=>st?.players?.find(x=>x.id===me.id);
   tail=()=>{const m=mine();if(!joined||!m||!st)return'';return `<div class="mebar"><span class="chip ${m.team?'b':'a'} me">${esc(m.name)} · ${esc(st.teams[m.team])}</span>${st.mode==='idle'?'<button class="link" id="swap">بدّل فريقي ⇄</button>':''}</div>`};
   function form(){const n=[0,1].map(i=>(st.players||[]).filter(x=>x.team===i).length),k=JSON.stringify([st.teams,n]);if(k===formKey&&$('#jn'))return;formKey=k;
@@ -548,15 +556,19 @@ if(PLAYER||LITE){
    if(joined&&!mine()&&sentAt&&Date.now()-sentAt>6000){joined=false}
    if(!joined){form();return}
    myId=me.id;draw(st)}
-  const mq=MQ(BROKERS[+ROOM[2]],{id:'fcp'+me.id+rid(4),will:[base+'/j',JSON.stringify({t:'bye',id:me.id})],
-   up(){mq.sub(base+'/s');mq.pub(base+'/j',JSON.stringify({t:'hi',id:me.id}));if(joined)hello()},
-   down(){if(!st)wait('انقطع الاتصال… نحاول من جديد')},
-   msg(t,x){const d=JSON.parse(x);if(d.t!=='state'||!d.s||!Array.isArray(d.s.teams))return;if(d.s.closedRoom){st=null;joined=false;wait('الهوست أغلق الغرفة');return}st=clean(d.s);last=Date.now();paint()}});
+  const onState=x=>{let d;try{d=JSON.parse(x)}catch{return}if(!d||d.t!=='state'||!d.s||!Array.isArray(d.s.teams)||!(+d.n>=lastN))return;lastN=+d.n;
+   if(d.s.closedRoom){st=null;joined=false;wait('الهوست أغلق الغرفة');return}st=clean(d.s);last=Date.now();paint()};
+  if(!crypto.subtle)wait('هذا المتصفح لا يدعم الاتصال الآمن بالغرفة. افتح الرابط من متصفح حديث.');
+  else box(ROOM[1]).then(async b=>{bx=b;base=b.topic;byeX=await b.seal(JSON.stringify({t:'bye',id:me.id}));
+   mq=MQ(BROKERS[+ROOM[2]],{id:'fcp'+me.id+rid(4),will:[base+'/j',byeX],
+    up(){mq.sub(base+'/s');sendJ({t:'hi',id:me.id});if(joined)hello()},
+    down(){if(!st)wait('انقطع الاتصال… نحاول من جديد')},
+    msg(t,x){rq=rq.then(()=>bx.open(x)).then(p=>{if(p!=null)onState(p)}).catch(()=>{})}})}).catch(()=>wait('تعذّر الاتصال الآمن بالغرفة.'));
   app.addEventListener('click',e=>{const j=e.target.closest('[data-join]');
    if(j){const name=$('#jn').value.trim().slice(0,16);if(!name){$('#jn').focus();return}me.name=name;me.room=ROOM[1];saveMe();joined=true;const t=+j.dataset.join;hello(t<0?null:t);wait('لحظة… ندخّلك الغرفة');setTimeout(paint,7000);return}
    if(e.target.closest('#swap')){const m=mine();if(m)hello(1-m.team)}});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&joined&&mq.up)hello()});
-  addEventListener('pagehide',()=>{try{mq.pub(base+'/j',JSON.stringify({t:'bye',id:me.id}))}catch{}});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&joined&&mq&&mq.up)hello()});
+  addEventListener('pagehide',()=>{try{if(mq&&byeX)mq.pub(base+'/j',byeX)}catch{}});
   wait('جارٍ الاتصال بالغرفة…');setTimeout(()=>{if(!st)wait('ما وصلنا للغرفة. تأكد أن الهوست فاتح اللعبة، أو اطلب منه رابطًا جديدًا.')},9000);
  }else if(LITE&&!location.hash.startsWith('#players-')){wait('افتح رابط الدعوة اللي أرسله لك الهوست')
  }else if(valid){
@@ -778,24 +790,28 @@ function netState(){const st=publicState(),q=S.view==='q'&&S.closed?Q():null;
  if(q)st.aq={id:q.id,a:q.a,image:q.image||''};
  st.review=st.review.map(r=>({...r,a:byId[r.id]?.a||''}));return st}
 function pubNet(force){if(!net||!net.up||!S.room)return;const st=netState(),k=JSON.stringify({...st,clock:st.clock&&{r:st.clock.running}});
- if(!force&&k===netKey)return;netKey=k;net.pub('5clues/v1/'+S.room.id+'/s',JSON.stringify({t:'state',s:st}),true)}
+ if(!rbx||(!force&&k===netKey))return;netKey=k;const n0=net,b0=rbx,body=JSON.stringify({t:'state',n:Date.now(),s:st});pq=pq.then(()=>b0.seal(body)).then(x=>{if(n0.up)n0.pub(b0.topic+'/s',x,true)}).catch(()=>{})}
 function paintRoom(){document.querySelectorAll('[data-roster]').forEach(el=>el.innerHTML=rosterCols(S.players,{btn:el.dataset.roster==='edit'}));
  const b=$('#roomHome');if(b)b.textContent=roomLabel();const d=$('#netDot');if(d)d.className='netdot'+(net?.up?' on':'');const c=$('#roomCount');if(c)c.textContent=S.players.length}
 function roomChanged(){netKey='';save();paintRoom()}
-function onNet(t,x){const d=JSON.parse(x);if(!d||typeof d.id!=='string'||!/^[a-z0-9]{8}$/.test(d.id))return;
+let rbx=null,netBusy=false,pq=Promise.resolve(),jq=Promise.resolve();
+function onNet(t,x){const b0=rbx;if(!b0)return;jq=jq.then(()=>b0.open(x)).then(p=>{if(p==null||b0!==rbx)return;let d;try{d=JSON.parse(p)}catch{return}onJoin(d)}).catch(()=>{})}
+function onJoin(d){if(!d||typeof d.id!=='string'||!/^[a-z0-9]{8}$/.test(d.id))return;
  let p=S.players.find(y=>y.id===d.id);
  if(d.t==='bye'){if(p&&p.on!==false){p.on=false;roomChanged()}return}
  if(d.t==='hi'){pubNet(true);return}
- if(d.t!=='join')return;const name=String(d.name||'').trim().slice(0,16);if(!name)return;
+ if(d.t!=='join'||Math.abs(Date.now()-(+d.ts||0))>6e5)return;const name=String(d.name||'').trim().slice(0,16);if(!name)return;
  const pick=d.team===0||d.team===1,lobby=['home','cats','draw'].includes(S.view);
  if(!p){if(S.players.length>=40)return;const c=[0,1].map(i=>S.players.filter(y=>y.team===i).length);
   p={id:d.id,name,team:pick?d.team:c[0]<c[1]?0:c[1]<c[0]?1:rnd(2),on:true};S.players.push(p);toast(name+' دخل الغرفة');sfx('pick')}
  else{p.name=name;p.on=true;if(pick&&lobby&&p.team!==d.team){p.team=d.team;sfx('tap')}}
  roomChanged()}
-function connectRoom(){if(!S.room)return;net?.close();netKey='';const b=S.room.b,fresh=!S.players.length;
- net=MQ(BROKERS[b],{id:'fch'+rid(10),up(){netTry=0;clearTimeout(netT);net.sub('5clues/v1/'+S.room.id+'/j');pubNet(true);paintRoom();if($('#roomDlg').open)openRoom()},down(){paintRoom()},msg:onNet});
- clearTimeout(netT);netT=setTimeout(()=>{if(net&&!net.up&&fresh&&S.room&&netTry<2){netTry++;S.room.b=(b+1)%BROKERS.length;put(STORE,S);connectRoom()}},7000)}
-function openRoom(){const d=$('#roomDlg');if(!S.room){S.room={id:rid(10),b:0};put(STORE,S);connectRoom()}else if(!net)connectRoom();
+function connectRoom(){if(!S.room)return;if(!/^[a-z0-9]{22}$/.test(S.room.id||'')||!crypto.subtle){S.room=null;S.players=[];put(STORE,S);return}
+ net?.close();net=null;rbx=null;netKey='';netBusy=true;const b=S.room.b,fresh=!S.players.length,id=S.room.id;
+ box(id).then(bx=>{netBusy=false;if(!S.room||S.room.id!==id)return;rbx=bx;
+  net=MQ(BROKERS[b],{id:'fch'+rid(10),up(){netTry=0;clearTimeout(netT);net.sub(bx.topic+'/j');pubNet(true);paintRoom();if($('#roomDlg').open)openRoom()},down(){paintRoom()},msg:onNet});
+  clearTimeout(netT);netT=setTimeout(()=>{if(net&&!net.up&&fresh&&S.room&&netTry<2){netTry++;S.room.b=(b+1)%BROKERS.length;put(STORE,S);connectRoom()}},7000)}).catch(()=>{netBusy=false})}
+function openRoom(){const d=$('#roomDlg');if(!S.room){if(!crypto.subtle){toast('الغرفة تحتاج اتصالًا آمنًا (https)');return}S.room={id:rid(22),b:0};put(STORE,S);connectRoom()}else if(!net&&!netBusy)connectRoom();if(!S.room)return;
  const link=joinLink(),base=joinBase();
  d.innerHTML=`<button class="x" data-close aria-label="إغلاق">✕</button><h2>👥 غرفة اللاعبين</h2>
 ${!base?`<p><b>أول مرة فقط:</b> ارفع ملف <span dir="ltr">play.html</span> على أي استضافة، والصق رابطه هنا. اللاعبون يفتحونه من جوالاتهم.</p><form class="roomlink" id="joinUrlForm"><input type="text" id="joinUrl" placeholder="https://…/play.html" inputmode="url" required><button class="btn sm primary">حفظ</button></form>`
@@ -816,7 +832,7 @@ $('#roomDlg').addEventListener('click',e=>{const pl=e.target.closest('[data-pl]'
  if(a==='shuffle'){const o=S.players.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]),k=rnd(2);o.forEach((x,i)=>x.team=(i+k)%2);sfx('dice');roomChanged()}
  if(a==='kick'){S.players=S.players.filter(x=>x.on!==false);roomChanged()}
  if(a==='url'){try{localStorage.removeItem(JOINKEY)}catch{}openRoom()}
- if(a==='close'&&confirm('تغلق الغرفة؟ الرابط الحالي يتوقف، واللاعبون يحتاجون رابطًا جديدًا.')){try{net?.pub('5clues/v1/'+S.room.id+'/s',JSON.stringify({t:'state',s:{teams:S.teams,closedRoom:true}}),true)}catch{}setTimeout(()=>{net?.close();net=null},400);S.room=null;S.players=[];put(STORE,S);$('#roomDlg').close();render()}});
+ if(a==='close'&&confirm('تغلق الغرفة؟ الرابط الحالي يتوقف، واللاعبون يحتاجون رابطًا جديدًا.')){const n0=net,b0=rbx;net=null;rbx=null;if(n0&&b0)b0.seal(JSON.stringify({t:'state',n:Date.now()+864e5,s:{teams:S.teams,closedRoom:true}})).then(x=>{try{n0.pub(b0.topic+'/s',x,true)}catch{}setTimeout(()=>n0.close(),400)}).catch(()=>n0.close());else n0?.close();S.room=null;S.players=[];put(STORE,S);$('#roomDlg').close();render()}});
 setInterval(()=>{if(net?.up&&S.room)pubNet(S.view==='q'&&!S.closed&&S.pausedMs==null&&Math.floor(Date.now()/1000)%4===0)},1000);
 if(S.room){S.players.forEach(x=>x.on=false);connectRoom()}
 
