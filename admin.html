@@ -72,7 +72,7 @@ const SB='https://wetkpzfqgtcljexepgyy.supabase.co',KEY='sb_publishable_NX3nHl9l
 const $=s=>document.querySelector(s),app=$('#app');
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const RUNG=[['اللمحة',5,'تفصيلة من داخل العالم لا يلتقطها إلا المتابع'],['الزاوية',4,'عنصر جانبي يضيّق الدائرة'],['القاعدة',3,'النظام أو المجال الذي يقوم عليه'],['العلامة',2,'الرمز الأيقوني المعروف'],['المفتاح',1,'وصف مباشر يكاد يكون تعريفًا']];
-let tT;function toast(t){const n=$('#toast');n.textContent=t;n.style.display='block';clearTimeout(tT);tT=setTimeout(()=>n.style.display='none',3200)}
+let tT;function toast(t){let n=$('#toast');if(!n){n=document.createElement('div');n.id='toast'}(document.querySelector('dialog[open]')||document.body).appendChild(n);n.textContent=t;n.style.display='block';clearTimeout(tT);tT=setTimeout(()=>n.style.display='none',3200)}
 
 /* ───── الاتصال بـ Supabase (REST مباشرة) ───── */
 let sess=null;try{sess=JSON.parse(localStorage.getItem('fc-admin-sess'))}catch{}
@@ -101,7 +101,8 @@ function loginView(mode='in',msg=''){$('#out').hidden=true;$('#who').textContent
 ${mode==='up'?'<label>الاسم</label><input type="text" id="nm" maxlength="40" required>':''}
 <label>الإيميل</label><input type="email" id="em" required autocomplete="username">
 <label>كلمة السر</label><input type="password" id="pw" required minlength="8" autocomplete="${mode==='in'?'current-password':'new-password'}">
-<div class="row" style="margin-top:16px"><button class="btn primary grow">${mode==='in'?'دخول':'تفعيل الحساب'}</button>${mode==='up'?'<button type="button" class="btn" id="sw">عندي حساب</button>':''}</div></form>`;
+<div class="row" style="margin-top:16px"><button class="btn primary grow">${mode==='in'?'دخول':'تفعيل الحساب'}</button>${mode==='up'?'<button type="button" class="btn" id="sw">عندي حساب</button>':''}</div>${mode==='in'?'<p class="center" style="margin:12px 0 0"><button type="button" id="fg" style="background:none;border:0;cursor:pointer;color:var(--mut);font-weight:700;text-decoration:underline">نسيت كلمة السر؟</button></p>':''}</form>`;
+ if($('#fg'))$('#fg').onclick=async()=>{const email=$('#em').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){toast('اكتب إيميلك في الخانة أولًا');$('#em').focus();return}try{await auth('recover',{email});toast('أرسلنا رابط إعادة التعيين إلى إيميلك')}catch(err){toast(err.message)}};
  if($('#sw'))$('#sw').onclick=()=>{history.replaceState(null,'',location.pathname);loginView('in')};
  $('#lf').onsubmit=async e=>{e.preventDefault();const email=$('#em').value.trim(),password=$('#pw').value;
   try{if(mode==='in'){keep(await auth('token?grant_type=password',{email,password}));start()}

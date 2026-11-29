@@ -279,6 +279,8 @@ button.chip{cursor:pointer}.chip u{text-decoration:none;opacity:.75;font-size:13
 .cat .cimg{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;border:2.5px solid var(--ink)}
 .brow h3 .cimg{width:1.9em;height:1.9em;object-fit:cover;border-radius:9px;border:2.5px solid var(--ink);vertical-align:middle;margin-inline-end:6px}
 .acct label{display:block;font-weight:800;margin-top:10px}.acct label input{margin-top:4px}
+.ferr{margin:6px 0 0;padding:8px 12px;border:2.5px solid var(--ink);border-radius:12px;background:var(--b);color:#fff;font-weight:800;font-size:15px}
+.ferr.ok{background:var(--l2);color:var(--ink)}
 .credbox{display:flex;align-items:center;gap:14px;border:3px solid var(--ink);border-radius:18px;padding:12px 16px;background:var(--sun);box-shadow:0 5px 0 var(--ink);margin:12px 0}
 .credbox b{font-size:44px;line-height:1}.credbox span{font-weight:800}
 .pkgs{display:grid;gap:8px}.pkg{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;border:2.5px solid var(--ink);border-radius:14px;padding:8px 12px;background:#fff}
@@ -462,7 +464,7 @@ if(PLAYER||LITE){
  const wait=t=>{app.innerHTML=shell(`<div class="pbig">${t}</div>`);P=null};
  function draw(s){
   clock=s.clock;got=performance.now();
-  if(s.aq&&s.aq.id)byId[s.aq.id]=s.aq;(s.review||[]).forEach(r=>{if(r.a&&!byId[r.id])byId[r.id]={id:r.id,a:r.a}});
+  if(s.aq&&s.aq.id)byId[s.aq.id]=s.aq;(s.review||[]).forEach(r=>{if(r.a&&!byId[r.id])byId[r.id]={id:r.id,a:r.a,image:r.img||''}});
   const k=JSON.stringify({...s,clock:null});if(k===lastKey){tick();return}lastKey=k;
   const fresh=!P||P.mode!==s.mode||(s.mode==='q'&&P.qid!==s.qid);
   let h='';
@@ -555,7 +557,7 @@ const norm=q=>q.a.trim().toLowerCase().replace(/[أإآ]/g,'ا').replace(/[ً-ٟ
 const rnd=n=>{const a=new Uint32Array(1),lim=2**32-(2**32%n);do{crypto.getRandomValues(a)}while(a[0]>=lim);return a[0]%n};
 function save(){put(STORE,S);put(STORE+'-notes',notes);put(STORE+'-sessions',prior);put(STORE+'-seen',seen);sync()}
 function change(){save();render()}
-let toastT;function toast(t){const n=$('#toast');n.textContent=t;n.style.display='none';void n.offsetWidth;n.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>n.style.display='none',2400)}
+let toastT;function toast(t){let n=$('#toast');if(!n){n=document.createElement('div');n.id='toast';n.setAttribute('role','status')}(document.querySelector('dialog[open]')||document.body).appendChild(n);n.textContent=t;n.style.display='none';void n.offsetWidth;n.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>n.style.display='none',2400)}
 
 /* ───── الأصوات (تُولَّد في المتصفح، بلا ملفات) ───── */
 const SFX=(()=>{let ctx,on=load(STORE+'-sound',true);
@@ -711,7 +713,7 @@ $('#adjDlg').addEventListener('click',e=>{const a=e.target.closest('[data-adj]')
 
 /* ───── شاشة اللاعبين: الربط ───── */
 function publicState(){const v=S.view,q=v==='q'?Q():null;
- return{players:S.players.map(x=>({id:x.id,name:x.name,team:x.team,on:x.on})),teams:S.teams,scores:S.scores,mode:v==='end'?'end':v==='board'?'board':v==='draw'?'draw':q?'q':'idle',qid:q?S.played.length:0,cat:q?.cat||'',visible:q?q.h.slice(0,S.closed?5:S.level+1):[],points:q?5-S.level:0,closed:!!q&&S.closed,answer:q&&S.closed?q.a:null,winner:q&&S.closed?S.winner:null,out:q&&!S.closed?S.out:null,turn:v==='board'?turn():null,count:S.log.length,total:total(),clock:q&&!S.closed?{ms:timeLeft(),running:S.pausedMs==null}:null,aid:q&&S.closed?q.id:null,review:v==='end'?S.log.map(r=>({id:r.id,w:r.winner,p:r.points})):[],
+ return{players:S.players.map(x=>({id:x.id,name:x.name,team:x.team,on:x.on})),teams:S.teams,scores:S.scores,mode:v==='end'?'end':v==='board'?'board':v==='draw'?'draw':q?'q':'idle',qid:q?S.played.length:0,cat:q?.cat||'',visible:q?q.h.slice(0,S.closed?5:S.level+1):[],points:q?5-S.level:0,closed:!!q&&S.closed,answer:q&&S.closed?q.a:null,winner:q&&S.closed?S.winner:null,out:q&&!S.closed?S.out:null,turn:v==='board'?turn():null,count:S.log.length,total:total(),clock:q&&!S.closed?{ms:timeLeft(),running:S.pausedMs==null}:null,aid:q&&S.closed?q.id:null,aq:q&&S.closed?{id:q.id,a:q.a,image:q.image||''}:null,review:v==='end'?S.log.map(r=>({id:r.id,w:r.winner,p:r.points,a:byId[r.id]?.a||'',img:byId[r.id]?.image||''})):[],
   board:v==='board'?S.picked.map(c=>({cat:c,emo:EMO[c],img:CIMG[c]||'',used:S.board[c].map(id=>{if(!S.played.includes(id))return 0;const r=S.log.find(x=>x.id===id);return{w:r?.winner??null,p:r?.points||0}})})):[],rolls:v==='draw'?S.rolls:[],first:v==='draw'?S.first:null,rolling:v==='draw'&&rolling}}
 let chId;try{chId=sessionStorage.getItem('five-clues-display-id');if(!/^[a-f0-9]{32}$/.test(chId||'')){chId=crypto.randomUUID().replaceAll('-','');sessionStorage.setItem('five-clues-display-id',chId)}}catch{chId=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')}
 const dKey='five-clues-display:'+chId,playerURL=new URL('#players-'+chId,location.href).href;
@@ -798,8 +800,8 @@ async function loadProfile(){if(!ONLINE)return;if(sess){try{const r=await sbq('/
 const sar=h=>(h/100).toFixed(h%100?2:0)+' ريال';
 async function openAccount(msg=''){const d=$('#acctDlg');
  if(!sess)d.innerHTML=`<button class="x" data-close>✕</button><h2>${acctMode==='in'?'تسجيل الدخول':'حساب جديد'}</h2>${msg?`<p><b>${esc(msg)}</b></p>`:''}<p style="color:var(--mut)">${acctMode==='in'?'ادخل بحسابك لتبدأ مباراة.':'أول لعبة مجانية، وبعدها تشتري رصيد ألعاب.'}</p>
-<form id="acctForm">${acctMode==='up'?'<label>الاسم<input type="text" id="aName" maxlength="40" required></label>':''}<label>الإيميل<input type="text" inputmode="email" id="aEmail" required autocomplete="username" dir="ltr"></label><label>كلمة السر<input type="password" id="aPass" required minlength="8" autocomplete="${acctMode==='in'?'current-password':'new-password'}" dir="ltr"></label>
-<div class="row" style="margin-top:14px"><button class="btn primary" style="flex:1">${acctMode==='in'?'دخول':'إنشاء الحساب'}</button><button type="button" class="btn" data-acct="swap">${acctMode==='in'?'حساب جديد':'عندي حساب'}</button></div></form>`;
+<form id="acctForm">${acctMode==='up'?'<label>الاسم<input type="text" id="aName" maxlength="40" required></label>':''}<label>الإيميل<input type="text" inputmode="email" id="aEmail" required autocomplete="username" dir="ltr"></label><p class="ferr" id="aErr" hidden></p><label>كلمة السر<input type="password" id="aPass" required minlength="8" autocomplete="${acctMode==='in'?'current-password':'new-password'}" dir="ltr"></label>
+<div class="row" style="margin-top:14px"><button class="btn primary" style="flex:1">${acctMode==='in'?'دخول':'إنشاء الحساب'}</button><button type="button" class="btn" data-acct="swap">${acctMode==='in'?'حساب جديد':'عندي حساب'}</button></div>${acctMode==='in'?'<div class="row center" style="margin-top:10px"><button type="button" class="link" style="color:var(--mut)" data-acct="forgot">نسيت كلمة المرور؟</button></div>':''}</form>`;
  else{if(!PKGS){try{PKGS=await sbq('/rest/v1/packages?select=*&active=eq.true&order=sort')}catch{PKGS=[]}}
   d.innerHTML=`<button class="x" data-close>✕</button><h2>حسابي</h2>${msg?`<p><b>${esc(msg)}</b></p>`:''}<p style="color:var(--mut);margin:0" dir="ltr">${esc(sess.user.email)}</p>
 <div class="credbox"><b class="num">${isAdm?'∞':credits??0}</b><span>${isAdm?'حساب أدمن: تلعب بلا خصم من الرصيد':'لعبة في رصيدك · كل مباراة تخصم لعبة'}</span></div>
@@ -807,14 +809,23 @@ async function openAccount(msg=''){const d=$('#acctDlg');
 ${PAY?'':'<p style="color:var(--mut)">الدفع الإلكتروني يتفعّل قريبًا.</p>'}
 <div class="row" style="margin-top:16px"><button class="btn sm" data-acct="out">تسجيل الخروج</button></div>`}
  if(!d.open)d.showModal()}
-const authMsg=m=>/Invalid login/i.test(m)?'الإيميل أو كلمة السر غير صحيحة':/not confirmed/i.test(m)?'أكّد إيميلك أولًا من الرسالة اللي وصلتك':/already registered/i.test(m)?'هذا الإيميل له حساب. سجّل الدخول.':/rate limit|security purposes/i.test(m)?'محاولات كثيرة. انتظر دقيقة وجرّب.':/at least|weak/i.test(m)?'كلمة السر قصيرة أو ضعيفة (8 أحرف على الأقل)':'تعذّر الطلب. جرّب مرة ثانية.';
+const authMsg=m=>/invalid format|validate email|invalid.*email/i.test(m)?'صيغة البريد غير صحيحة':/Invalid login/i.test(m)?'الإيميل أو كلمة السر غير صحيحة':/not confirmed/i.test(m)?'أكّد إيميلك أولًا من الرسالة اللي وصلتك':/already registered/i.test(m)?'هذا الإيميل له حساب. سجّل الدخول.':/rate limit|security purposes/i.test(m)?'محاولات كثيرة. انتظر دقيقة وجرّب.':/at least|weak/i.test(m)?'كلمة السر قصيرة أو ضعيفة (8 أحرف على الأقل)':'تعذّر الطلب. جرّب مرة ثانية.';
 $('#acctBtn').onclick=()=>openAccount();
-$('#acctDlg').addEventListener('submit',async e=>{e.preventDefault();const email=$('#aEmail').value.trim(),password=$('#aPass').value,btn=e.target.querySelector('.btn.primary');btn.disabled=true;
+const aErr=(m,ok)=>{const p=$('#aErr');if(!p){toast(m);return}p.textContent=m;p.hidden=!m;p.classList.toggle('ok',!!ok);if(m&&!ok)sfx('wrong')};
+const okEmail=x=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x);
+$('#acctDlg').addEventListener('submit',async e=>{e.preventDefault();
+ if(e.target.id==='newPassForm'){const p=$('#nPass').value,btn=e.target.querySelector('.btn.primary');btn.disabled=true;
+  try{await sbq('/auth/v1/user',{method:'PUT',body:{password:p}});$('#acctDlg').close();toast('تم تغيير كلمة السر');loadProfile()}catch(err){aErr(authMsg(String(err.message)))}finally{btn.disabled=false}return}
+ const email=$('#aEmail').value.trim(),password=$('#aPass').value,btn=e.target.querySelector('.btn.primary');
+ if(!okEmail(email)){aErr('صيغة البريد غير صحيحة. مثال: name@example.com');$('#aEmail').focus();return}
+ aErr('');btn.disabled=true;
  try{if(acctMode==='in'){keepSess(await authReq('token?grant_type=password',{email,password}));await loadProfile();$('#acctDlg').close();toast('أهلًا بك');sfx('pick')}
   else{const j=await authReq('signup',{email,password,data:{name:$('#aName').value.trim()}});if(j.access_token){keepSess(j);await loadProfile();$('#acctDlg').close();toast('تم إنشاء حسابك · عندك لعبة مجانية')}else{acctMode='in';openAccount('أرسلنا رسالة تأكيد لإيميلك. افتحها واضغط الرابط، وترجع هنا مسجّل الدخول.')}}}
- catch(err){toast(authMsg(err.message));sfx('wrong')}finally{btn.disabled=false}});
+ catch(err){aErr(authMsg(String(err.message)))}finally{btn.disabled=false}});
 $('#acctDlg').addEventListener('click',async e=>{const a=e.target.closest('[data-acct]')?.dataset.acct;
  if(a==='swap'){acctMode=acctMode==='in'?'up':'in';openAccount()}
+ if(a==='forgot'){const email=$('#aEmail').value.trim();if(!okEmail(email)){aErr('اكتب بريدك في الخانة أولًا، ثم اضغط «نسيت كلمة المرور؟»');$('#aEmail').focus();return}
+  try{await authReq('recover',{email});aErr('أرسلنا رابط إعادة التعيين إلى بريدك. افتحه واختر كلمة سر جديدة.',true)}catch(err){aErr(authMsg(String(err.message)))}}
  if(a==='out'){try{await sbq('/auth/v1/logout',{method:'POST'})}catch{}keepSess(null);credits=null;isAdm=false;paintAcct();openAccount()}});
 async function beginOnline(){if(!sess){openAccount('سجّل دخولك لتبدأ المباراة. أول لعبة مجانية.');return}
  busy=true;toast('نجهّز المباراة…');
@@ -829,7 +840,9 @@ async function beginOnline(){if(!sess){openAccount('سجّل دخولك لتبد
  finally{busy=false}}
 /* رابط تأكيد الإيميل يرجع هنا ومعه الجلسة */
 if(ONLINE&&/access_token=/.test(location.hash)){const p=new URLSearchParams(location.hash.slice(1)),at=p.get('access_token'),rt=p.get('refresh_token');history.replaceState(null,'',location.pathname);
- if(at&&rt)fetch(SB+'/auth/v1/user',{headers:{apikey:SBKEY,Authorization:'Bearer '+at}}).then(r=>r.ok?r.json():null).then(u=>{if(u&&u.id){keepSess({access_token:at,refresh_token:rt,expires_at:Math.floor(Date.now()/1000)+(+p.get('expires_in')||3600),user:u});toast('تم تأكيد حسابك · عندك لعبة مجانية');loadProfile()}}).catch(()=>{})}
+ if(at&&rt)fetch(SB+'/auth/v1/user',{headers:{apikey:SBKEY,Authorization:'Bearer '+at}}).then(r=>r.ok?r.json():null).then(u=>{if(u&&u.id){keepSess({access_token:at,refresh_token:rt,expires_at:Math.floor(Date.now()/1000)+(+p.get('expires_in')||3600),user:u});
+   if(p.get('type')==='recovery'){const d=$('#acctDlg');d.innerHTML=`<h2>كلمة سر جديدة</h2><p style="color:var(--mut)" dir="ltr">${esc(u.email)}</p><form id="newPassForm"><label>كلمة السر الجديدة<input type="password" id="nPass" required minlength="8" autocomplete="new-password" dir="ltr"></label><p class="ferr" id="aErr" hidden></p><div class="row" style="margin-top:14px"><button class="btn primary" style="flex:1">حفظ</button></div></form>`;d.showModal()}
+   else toast('تم تأكيد حسابك · عندك لعبة مجانية');loadProfile()}}).catch(()=>{})}
 else if(ONLINE&&/error_description=/.test(location.hash)){history.replaceState(null,'',location.pathname);setTimeout(()=>toast('رابط التأكيد منتهي. سجّل الدخول أو اطلب رابطًا جديدًا.'),600)}
 paintAcct();loadProfile();
 
