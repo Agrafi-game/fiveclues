@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Kl6wxeLGXFnH20ngJ6aMDzlxrBoIvr8tvMxQmjd3bkA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wetkpzfqgtcljexepgyy.supabase.co; connect-src 'self' https://wetkpzfqgtcljexepgyy.supabase.co wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 wss://broker.hivemq.com:8884; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7+nWLutHNMysH+1URnhhVcLQI9wDUZaS4QhE78dCzms='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wetkpzfqgtcljexepgyy.supabase.co; connect-src 'self' https://wetkpzfqgtcljexepgyy.supabase.co wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 wss://broker.hivemq.com:8884; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
@@ -139,7 +139,9 @@ async function render(){const tabs=`<div class="tabs">${TABS.filter(t=>t[0]!=='a
  if(tab==='q'){await loadQs();app.innerHTML=tabs+qView()}
  else if(tab==='c'){app.innerHTML=tabs+cView()}
  else if(tab==='a'){const rows=await q('admins','select=*&order=created_at.asc'),inv=await q('invites','select=*&order=created_at.asc');app.innerHTML=tabs+aView(rows,inv)}
- else if(tab==='s'){const st=await api('/rest/v1/rpc/admin_stats',{method:'POST',body:{}});app.innerHTML=tabs+sView(st)}
+ else if(tab==='s'){const st=await api('/rest/v1/rpc/admin_stats',{method:'POST',body:{}});let reps=[],ans={};
+  try{reps=await q('reports','select=qid,created_at&order=created_at.desc&limit=500');const ids=[...new Set(reps.map(r=>r.qid))].slice(0,100);if(ids.length)(await q('questions','select=id,answer,cat&id=in.('+ids.map(x=>'"'+x.replace(/"/g,'')+'"').join(',')+')')).forEach(x=>ans[x.id]=x)}catch{}
+  app.innerHTML=tabs+sView(st)+rView(reps,ans)}
  else if(tab==='p'){purs=await q('purchases','select=*&order=created_at.desc&limit=500');pkgs=await q('packages','select=*&order=sort.asc');app.innerHTML=tabs+pView()}
  else if(tab==='u'){users=await q('profiles','select=*&order=created_at.desc&limit=1000');app.innerHTML=tabs+uView()}
  else app.innerHTML=tabs+iView()}
@@ -148,6 +150,10 @@ const sar=h=>(h/100).toLocaleString('en',{minimumFractionDigits:h%100?2:0})+' ر
 const dt=x=>x?new Date(x).toLocaleString('ar-SA-u-ca-gregory-nu-latn',{dateStyle:'medium',timeStyle:'short'}):'—';
 const STN={paid:'مدفوعة',manual:'يدوية',pending:'معلّقة',failed:'فشلت',refunded:'مستردّة'};
 /* الإحصائيات */
+function rView(reps,ans){const by={};reps.forEach(r=>by[r.qid]=(by[r.qid]||0)+1);const ids=Object.keys(by).sort((a,b)=>by[b]-by[a]);
+ return `<div class="card" style="margin-top:14px"><h2 style="margin:0 0 4px">بلاغات الصور (${ids.length})</h2><p class="muted" style="margin:0 0 10px">لاعبون بلّغوا أن صورة الإجابة غير مطابقة. صحّح الصورة من تبويب الأسئلة ثم اضغط «تم».</p>
+${ids.length?`<table><thead><tr><th>الإجابة</th><th>الفئة</th><th>البلاغات</th><th></th></tr></thead><tbody>${ids.map(id=>`<tr><td>${esc(ans[id]?.answer||id)}</td><td>${esc(ans[id]?.cat||'')}</td><td>${by[id]}</td><td><button class="btn sm" data-repdone="${esc(id)}">تم</button></td></tr>`).join('')}</tbody></table>`:'<p class="muted">لا بلاغات حاليًا.</p>'}</div>`}
+app.addEventListener('click',async e=>{const b=e.target.closest('[data-repdone]');if(!b)return;try{await del('reports','qid='+eq(b.dataset.repdone));toast('تم');render()}catch(x){toast(x.message)}});
 function sView(x){const mx=Math.max(1,...x.top_cats.map(c=>c.n)),md=Math.max(1,...x.by_day.map(d=>d.games));
  return `<div class="kpis"><div class="kpi"><small>إجمالي المبيعات</small><b>${sar(x.revenue_halalas)}</b><span>آخر 30 يومًا: ${sar(x.revenue_30d_halalas)}</span></div>
 <div class="kpi"><small>عمليات شراء مدفوعة</small><b>${x.paid_count}</b></div>
