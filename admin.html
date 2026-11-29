@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7+nWLutHNMysH+1URnhhVcLQI9wDUZaS4QhE78dCzms='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wetkpzfqgtcljexepgyy.supabase.co; connect-src 'self' https://wetkpzfqgtcljexepgyy.supabase.co wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 wss://broker.hivemq.com:8884; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5JoOEOFVDRi25leg4IUDLgSjy/wDMaYNPr4QBmsji1U=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wetkpzfqgtcljexepgyy.supabase.co; connect-src 'self' https://wetkpzfqgtcljexepgyy.supabase.co wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 wss://broker.hivemq.com:8884; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
@@ -79,7 +79,13 @@ let tT;function toast(t){let n=$('#toast');if(!n){n=document.createElement('div'
 /* ───── الاتصال بـ Supabase (REST مباشرة) ───── */
 let sess=null;try{sess=JSON.parse(localStorage.getItem('fc-admin-sess'))}catch{}
 const keep=s=>{sess=s;try{s?localStorage.setItem('fc-admin-sess',JSON.stringify(s)):localStorage.removeItem('fc-admin-sess')}catch{}};
-async function auth(path,body){const r=await fetch(SB+'/auth/v1/'+path,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.msg||j.error_description||j.message||'تعذّر الطلب');return j}
+const TS='';let tsP=null;
+function tsLoad(){return tsP||(tsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.onload=()=>window.turnstile?res(window.turnstile):rej(new Error('captcha_load'));s.onerror=()=>{tsP=null;s.remove();rej(new Error('captcha_load'))};document.head.appendChild(s)}))}
+async function cap(){const t=await tsLoad();return new Promise((res,rej)=>{const box=document.createElement('div');box.style.cssText='margin-top:10px;display:flex;justify-content:center';(document.querySelector('dialog[open]')||document.querySelector('#lf')||document.body).appendChild(box);
+ let id,done=false;const end=(f,v)=>{if(done)return;done=true;clearTimeout(tm);try{t.remove(id)}catch{}box.remove();f(v)},bad=()=>end(rej,new Error('captcha_failed')),tm=setTimeout(bad,120000);
+ try{id=t.render(box,{sitekey:TS,language:'ar',appearance:'interaction-only',callback:x=>end(res,x),'error-callback':()=>{bad();return true},'timeout-callback':bad,'unsupported-callback':bad})}catch{bad()}})}
+const needCap=p=>!!TS&&/^(signup|recover|resend|otp|token\?grant_type=password)/.test(p);
+async function auth(path,body){if(needCap(path))body={...body,gotrue_meta_security:{captcha_token:await cap()}};const r=await fetch(SB+'/auth/v1/'+path,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.msg||j.error_description||j.message||'تعذّر الطلب');return j}
 async function fresh(){if(sess&&sess.expires_at*1000-Date.now()<60000){try{const j=await auth('token?grant_type=refresh_token',{refresh_token:sess.refresh_token});keep(j)}catch{keep(null);location.reload()}}}
 async function api(path,{method='GET',body,headers={},raw=false}={}){await fresh();
  const r=await fetch(SB+path,{method,headers:{apikey:KEY,Authorization:'Bearer '+(sess?.access_token||KEY),...(body&&!raw?{'Content-Type':'application/json'}:{}),...headers},body:raw?body:body?JSON.stringify(body):undefined});
@@ -115,7 +121,7 @@ ${sent?'':'<label>الإيميل</label><input type="email" id="em" required aut
    if(!ok){err('هذا الإيميل غير معتمد لدخول اللوحة.');return}
    await auth('otp?redirect_to='+encodeURIComponent(location.origin+'/admin'),{email:em,create_user:true});
    loginView(sent?'أرسلنا رابطًا جديدًا.':'',em)}
-  catch(x){const m=String(x.message);err(/rate|security purposes|too many/i.test(m)?'طلبات كثيرة. انتظر دقيقة ثم حاول.':m)}
+  catch(x){const m=String(x.message);err(/captcha/i.test(m)?'تعذّر التحقق الأمني. حدّث الصفحة وجرّب مرة ثانية.':/rate|security purposes|too many/i.test(m)?'طلبات كثيرة. انتظر دقيقة ثم حاول.':m)}
   finally{btn.disabled=false}}}
 $('#out').onclick=async()=>{try{await api('/auth/v1/logout',{method:'POST'})}catch{}keep(null);loginView()};
 

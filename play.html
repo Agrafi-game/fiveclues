@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-y6E3dkOrHDcWG18zBMb/dKQBE3qdeVs9FiHhhdPaa5o='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wetkpzfqgtcljexepgyy.supabase.co; connect-src 'self' https://wetkpzfqgtcljexepgyy.supabase.co wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 wss://broker.hivemq.com:8884; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-K0NgTeCcieT3EK14Xs8UDp/2sHnc5EK2cWDfAZH15g0=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wetkpzfqgtcljexepgyy.supabase.co; connect-src 'self' https://wetkpzfqgtcljexepgyy.supabase.co wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 wss://broker.hivemq.com:8884; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>خمس تلميحات</title>
@@ -851,7 +851,13 @@ const PAY=false;
 let sess=null,credits=null,isAdm=false,busy=false,acctMode='in',PKGS=null;
 try{sess=JSON.parse(localStorage.getItem('fc-admin-sess'))}catch{}
 const keepSess=x=>{sess=x;try{x?localStorage.setItem('fc-admin-sess',JSON.stringify(x)):localStorage.removeItem('fc-admin-sess')}catch{}};
-async function authReq(path,body){const r=await fetch(SB+'/auth/v1/'+path,{method:'POST',headers:{apikey:SBKEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.msg||j.error_description||j.message||'err');return j}
+const TS='';let tsP=null;
+function tsLoad(){return tsP||(tsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.onload=()=>window.turnstile?res(window.turnstile):rej(new Error('captcha_load'));s.onerror=()=>{tsP=null;s.remove();rej(new Error('captcha_load'))};document.head.appendChild(s)}))}
+async function cap(){const t=await tsLoad();return new Promise((res,rej)=>{const box=document.createElement('div');box.style.cssText='margin-top:10px;display:flex;justify-content:center';(document.querySelector('dialog[open]')||document.querySelector('#lf')||document.body).appendChild(box);
+ let id,done=false;const end=(f,v)=>{if(done)return;done=true;clearTimeout(tm);try{t.remove(id)}catch{}box.remove();f(v)},bad=()=>end(rej,new Error('captcha_failed')),tm=setTimeout(bad,120000);
+ try{id=t.render(box,{sitekey:TS,language:'ar',appearance:'interaction-only',callback:x=>end(res,x),'error-callback':()=>{bad();return true},'timeout-callback':bad,'unsupported-callback':bad})}catch{bad()}})}
+const needCap=p=>!!TS&&/^(signup|recover|resend|otp|token\?grant_type=password)/.test(p);
+async function authReq(path,body){if(needCap(path))body={...body,gotrue_meta_security:{captcha_token:await cap()}};const r=await fetch(SB+'/auth/v1/'+path,{method:'POST',headers:{apikey:SBKEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.msg||j.error_description||j.message||'err');return j}
 async function sbq(path,{method='GET',body}={}){if(sess&&sess.expires_at*1000-Date.now()<60000){try{keepSess(await authReq('token?grant_type=refresh_token',{refresh_token:sess.refresh_token}))}catch{keepSess(null)}}
  const r=await fetch(SB+path,{method,headers:{apikey:SBKEY,Authorization:'Bearer '+(sess?.access_token||SBKEY),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch{}if(!r.ok)throw new Error(j?.message||t||String(r.status));return j}
@@ -874,7 +880,7 @@ async function openAccount(msg=''){const d=$('#acctDlg');
 ${PAY?'':'<p style="color:var(--mut)">الدفع الإلكتروني يتفعّل قريبًا.</p>'}
 <div class="row" style="margin-top:16px"><button class="btn sm" data-acct="out">تسجيل الخروج</button></div>`}
  if(!d.open)d.showModal()}
-const authMsg=m=>/invalid format|validate email|invalid.*email/i.test(m)?'صيغة الإيميل غير صحيحة':/Invalid login/i.test(m)?'الإيميل أو كلمة السر غير صحيحة':/not confirmed/i.test(m)?'أكّد إيميلك أولًا من الرسالة اللي وصلتك':/already registered/i.test(m)?'هذا الإيميل له حساب. سجّل الدخول.':/rate limit|security purposes/i.test(m)?'محاولات كثيرة. انتظر دقيقة وجرّب.':/at least|weak/i.test(m)?'كلمة السر قصيرة أو ضعيفة (8 أحرف على الأقل)':'تعذّر الطلب. جرّب مرة ثانية.';
+const authMsg=m=>/captcha/i.test(m)?'تعذّر التحقق الأمني. حدّث الصفحة وجرّب مرة ثانية.':/invalid format|validate email|invalid.*email/i.test(m)?'صيغة الإيميل غير صحيحة':/Invalid login/i.test(m)?'الإيميل أو كلمة السر غير صحيحة':/not confirmed/i.test(m)?'أكّد إيميلك أولًا من الرسالة اللي وصلتك':/already registered/i.test(m)?'هذا الإيميل له حساب. سجّل الدخول.':/rate limit|security purposes/i.test(m)?'محاولات كثيرة. انتظر دقيقة وجرّب.':/at least|weak/i.test(m)?'كلمة السر قصيرة أو ضعيفة (8 أحرف على الأقل)':'تعذّر الطلب. جرّب مرة ثانية.';
 $('#acctBtn').onclick=()=>openAccount();
 const aErr=(m,ok)=>{const p=$('#aErr');if(!p){toast(m);return}p.textContent=m;p.hidden=!m;p.classList.toggle('ok',!!ok);if(m&&!ok)sfx('wrong')};
 const okEmail=x=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x);
