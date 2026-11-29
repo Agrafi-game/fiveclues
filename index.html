@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HmflH174ZAmXyESMVSpdblwm5iejjwjuPmk/xYPBGcA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wetkpzfqgtcljexepgyy.supabase.co; connect-src 'self' https://wetkpzfqgtcljexepgyy.supabase.co wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 wss://broker.hivemq.com:8884; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HXyzV01x/sGF8P+pfUR+x/apnihWA4vFn7QRg2MxtPU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wetkpzfqgtcljexepgyy.supabase.co; connect-src 'self' https://wetkpzfqgtcljexepgyy.supabase.co wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 wss://broker.hivemq.com:8884; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>خمس تلميحات</title>
@@ -462,7 +462,7 @@ const chips=(pl,i,o={})=>(pl||[]).filter(x=>x.team===i).map(x=>`<${o.btn?'button
 const rosterCols=(pl,o)=>(pl||[]).length?`<div class="col">${chips(pl,0,o)}</div><div class="col">${chips(pl,1,o)}</div>`:'';
 const pic=(q,cls='')=>okImg(q?.image)?`<img class="${cls}" src="${q.image}"${q.image.startsWith('http')?' crossorigin="anonymous"':''} decoding="async" alt="" loading="lazy">`:'';
 function paintClock(ms,running){const w=document.getElementById('clk');if(!w)return;const sec=Math.ceil(ms/1000);w.style.setProperty('--t',ms/TIMER);w.classList.toggle('warn',running&&ms>0&&ms<=5000);w.classList.toggle('over',ms===0);document.getElementById('clkT').textContent=ms===0?'انتهى الوقت':running?sec+' ث':'⏸ '+sec+' ث'}
-function reviewHTML(items,teams){return items.length?`<section class="card review"><h3>ملخّص الأسئلة</h3><ol class="rev">${items.map(r=>{const q=byId[r.id];return q?`<li class="${r.w===0?'wa':r.w===1?'wb':''}">${pic(q)}<div><b>${esc(q.a)}</b><small>${r.w==null?'بدون نقاط':esc(teams[r.w])+' · +'+r.p}</small></div></li>`:''}).join('')}</ol></section>`:''}
+function reviewHTML(items,teams){return items.length?`<section class="card review"><h3>ملخّص الأسئلة</h3><ol class="rev">${items.map(r=>{const q=byId[r.id];return q?`<li class="${r.w===0?'wa':r.w===1?'wb':''}">${pic(q)}<div><b>${esc(q.a)}</b><small>${r.w==null?'بدون نقاط':esc(teams[r.w])+' · ‎+'+r.p}</small></div></li>`:''}).join('')}</ol></section>`:''}
 function clueCard(i,text,state,ex=''){return `<li class="clue l${5-i} ${state}"><div class="pt num">${5-i}</div><div class="tx">${text}${ex}</div></li>`}
 function scoreBar(s,pot,from){
  const t=i=>`<div class="tm ${i?'b':'a'} ${s.turn===i?'turn':''} ${s.out?.[i]?'out':''} ${s.shake===i?'shake':''}"><span class="nm">${esc(s.teams[i])}</span><span class="sc num" data-to="${s.scores[i]}">${from?from[i]:s.scores[i]}</span></div>`;
@@ -487,7 +487,7 @@ function clean(s){s.scores=[NUM(s.scores?.[0]),NUM(s.scores?.[1])];s.rolls=[NUM(
  s.players=(Array.isArray(s.players)?s.players:[]).slice(0,60);return s}
 function diceHTML(s,rolling,done){return `<div class="dice2">${[0,1].map(i=>`<div class="die ${i?'b':'a'} ${done?(s.first===i?'win':'lose'):''}"><h3>${esc(s.teams[i])}</h3>${cube('cube'+i,s.rolls[i])}<div class="dval num ${done?'':'wait'}">${s.rolls[i]||''}</div></div>`).join('')}</div>`}
 function boardHTML(rows,interactive){const C=['l5','l1','l3','l2','l4','lx'];
- return `<section class="card">${rows.map((b,i)=>`<div class="brow"><h3>${cimg(b.cat,b.img||'')||esc(b.emo||'')} ${esc(b.cat)}</h3><div class="tiles ${C[i%6]}">${b.used.map((u,j)=>u?`<div class="tile used ${u.w===0?'wa':u.w===1?'wb':''}">${u.w==null?'—':'+'+u.p}</div>`:interactive?`<button class="tile" data-slot="${i}-${j}" aria-label="${esc(b.cat)} ${j+1}">${j+1}</button>`:`<div class="tile">${j+1}</div>`).join('')}</div></div>`).join('')}</section>`}
+ return `<section class="card">${rows.map((b,i)=>`<div class="brow"><h3>${cimg(b.cat,b.img||'')||esc(b.emo||'')} ${esc(b.cat)}</h3><div class="tiles ${C[i%6]}">${b.used.map((u,j)=>u?`<div class="tile used ${u.w===0?'wa':u.w===1?'wb':''}">${u.w==null?'—':'‎+'+u.p}</div>`:interactive?`<button class="tile" data-slot="${i}-${j}" aria-label="${esc(b.cat)} ${j+1}">${j+1}</button>`:`<div class="tile">${j+1}</div>`).join('')}</div></div>`).join('')}</section>`}
 
 /* ───── كونفيتي ───── */
 const FXC=(()=>{const cv=$('#fx'),c=cv.getContext('2d');let P=[],run=false,prev=0;
@@ -523,7 +523,7 @@ if(PLAYER||LITE){
    else if(s.mode==='board')h+=`<div class="turnline">الدور على <span class="${s.turn?'b':'a'}">${esc(s.teams[s.turn])}</span></div>`+boardHTML(s.board,false);
    else if(s.mode==='q'){
     h+=`<div class="pcat"><span class="qcat">${esc(s.cat)}</span></div>`;
-    if(s.closed){const im=pic(byId[s.aid],'apic');h+=`<div class="result pans ${im?'pic':''} ${!P?.closed?'burst':''}">${im}<div><small>الإجابة</small><h2>${esc(s.answer)}</h2><span class="who ${s.winner===0?'a':s.winner===1?'b':''}">${s.winner===null?'بدون نقاط':esc(s.teams[s.winner])+' +'+s.points}</span></div></div>`}
+    if(s.closed){const im=pic(byId[s.aid],'apic');h+=`<div class="result pans ${im?'pic':''} ${!P?.closed?'burst':''}">${im}<div><small>الإجابة</small><h2>${esc(s.answer)}</h2><span class="who ${s.winner===0?'a':s.winner===1?'b':''}">${s.winner===null?'بدون نقاط':esc(s.teams[s.winner])+' ‎+'+s.points}</span></div></div>`}
     h+=`<ol class="ladder ${s.closed?'done':''}">`;
     for(let i=0;i<5;i++){const shown=i<s.visible.length;h+=clueCard(i,shown?esc(s.visible[i]):'؟',shown?(i===s.visible.length-1&&!s.closed?'now':'shown')+(i===flip?' flip':''):'hid')}
     h+='</ol>';
@@ -667,12 +667,12 @@ function question(){const q=Q();if(!q){S.view='board';return board()}
  if(!S.closed){
   panel=`<div class="secret"><small>🤫 الإجابة · لك وحدك</small><h2>${esc(q.a)}</h2>${q.aliases?.length?`<p>أو: ${esc(q.aliases.join('، '))}</p>`:''}</div>
 <div class="ctl"><button class="btn primary big full" data-act="reveal" ${S.level===4?'disabled':''}>${S.level===4?'آخر تلميح':'التلميح التالي'} <kbd>مسافة</kbd></button>
-<div class="judge">${[0,1].map(i=>`<div class="jrow ${i?'b':'a'} ${S.out[i]?'isout':''}"><button class="btn yes" data-award="${i}" ${S.out[i]?'disabled':''}><span>${S.out[i]?'✗':'✓'} ${esc(S.teams[i])} <kbd>${i+1}</kbd></span><b class="num">+${val}</b></button><button class="btn no" data-wrong="${i}" title="${S.out[i]?'رجّعه للسؤال':'جاوب غلط: يطلع من هذا السؤال'}" aria-label="${esc(S.teams[i])} جاوب غلط">${S.out[i]?'↩':'✗'}</button></div>`).join('')}</div>
+<div class="judge">${[0,1].map(i=>`<div class="jrow ${i?'b':'a'} ${S.out[i]?'isout':''}"><button class="btn yes" data-award="${i}" ${S.out[i]?'disabled':''}><span>${S.out[i]?'✗':'✓'} ${esc(S.teams[i])} <kbd>${i+1}</kbd></span><b class="num" dir="ltr">+${val}</b></button><button class="btn no" data-wrong="${i}" title="${S.out[i]?'رجّعه للسؤال':'جاوب غلط: يطلع من هذا السؤال'}" aria-label="${esc(S.teams[i])} جاوب غلط">${S.out[i]?'↩':'✗'}</button></div>`).join('')}</div>
 <div class="row center"><button class="link" data-act="none">ما أحد عرفها <kbd>0</kbd></button></div></div>`;
  }else{
   const r=S.log.find(x=>x.id===q.id);
   const im=pic(q,'apic'),src=/^https?:\/\//.test(q.imageSource||'')?q.imageSource:'',reported=notes.some(n=>n.id===q.id&&n.type==='صورة غير مطابقة');
-  panel=`<div class="result ${im?'pic':''} ${FX.closed?'burst':''}">${im}<div><small>الإجابة</small><h2>${esc(q.a)}</h2><span class="who ${S.winner===0?'a':S.winner===1?'b':''}">${S.winner===null?'بدون نقاط':`${esc(S.teams[S.winner])} +${val}`}</span></div></div>${im&&(q.imageCredit||src)?`<div class="credit">${esc(q.imageCredit||'')} ${src?`<a href="${esc(src)}" target="_blank" rel="noopener noreferrer">مصدر الصورة</a>`:''}</div>`:''}
+  panel=`<div class="result ${im?'pic':''} ${FX.closed?'burst':''}">${im}<div><small>الإجابة</small><h2>${esc(q.a)}</h2><span class="who ${S.winner===0?'a':S.winner===1?'b':''}">${S.winner===null?'بدون نقاط':`${esc(S.teams[S.winner])} ‎+${val}`}</span></div></div>${im&&(q.imageCredit||src)?`<div class="credit">${esc(q.imageCredit||'')} ${src?`<a href="${esc(src)}" target="_blank" rel="noopener noreferrer">مصدر الصورة</a>`:''}</div>`:''}
 <button class="btn primary big full" data-act="next">${S.log.length>=total()?'النتيجة النهائية':'السؤال التالي'} ← <kbd>Enter</kbd></button>
 ${ONLINE&&!isAdm?'':`<div class="rate"><span>التلميحات كانت:</span>${[['easy','سهلة'],['ok','مناسبة'],['hard','صعبة']].map(([k,t])=>`<button class="${r?.rate===k?'on':''}" data-rate="${k}">${t}</button>`).join('')}</div>`}
 <div class="row center"><button class="link" data-act="undo">↩ تراجع</button>${im?`<button class="link" data-act="reportImage" ${reported?'disabled':''}>${reported?'✓ بُلّغ عن الصورة':'الصورة غلط؟'}</button>`:''}</div>
