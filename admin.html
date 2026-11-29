@@ -98,11 +98,11 @@ let me=null,tab='s',cats=[],curCat='',qs=[],cur=null,search='';
 function loginView(msg='',email=''){$('#out').hidden=true;$('#who').textContent='';
  const step=email?2:1;
  app.innerHTML=`<form class="card login" id="lf"><h2 style="margin:0 0 6px">دخول الأدمن</h2>
-<p class="muted" style="margin:0">${step===1?'للإيميلات المعتمدة فقط. نرسل رمز تحقق إلى بريدك، بلا كلمة سر.':'أرسلنا رمز التحقق إلى <b dir="ltr">'+esc(email)+'</b>. اكتبه هنا.'}</p>
+<p class="muted" style="margin:0">${step===1?'للإيميلات المعتمدة فقط. نرسل رسالة تحقق إلى بريدك، بلا كلمة سر.':'أرسلنا رسالة تحقق إلى <b dir="ltr">'+esc(email)+'</b>. افتح رابط الدخول اللي فيها من هذا المتصفح، أو اكتب الرمز هنا إن وصلك رمز.'}</p>
 <p id="lerr" style="margin:10px 0 0;font-weight:800" ${msg?'':'hidden'}>${esc(msg)}</p>
 ${step===1?'<label>الإيميل</label><input type="email" id="em" required autocomplete="username" dir="ltr">'
  :'<label>رمز التحقق</label><input type="text" id="cd" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" dir="ltr" style="letter-spacing:.3em;text-align:center;font-size:22px">'}
-<div class="row" style="margin-top:16px"><button class="btn primary grow">${step===1?'أرسل رمز التحقق':'دخول'}</button>${step===2?'<button type="button" class="btn" id="bk">تغيير الإيميل</button>':''}</div></form>`;
+<div class="row" style="margin-top:16px"><button class="btn primary grow">${step===1?'أرسل رسالة التحقق':'دخول بالرمز'}</button>${step===2?'<button type="button" class="btn" id="bk">تغيير الإيميل</button>':''}</div></form>`;
  const err=m=>{const p=$('#lerr');p.textContent=m;p.hidden=!m};
  if($('#bk'))$('#bk').onclick=()=>loginView();
  ($('#em')||$('#cd')).focus();
@@ -111,15 +111,20 @@ ${step===1?'<label>الإيميل</label><input type="email" id="em" required au
    if(step===1){const em=$('#em').value.trim().toLowerCase();
     const ok=await api('/rest/v1/rpc/admin_email_ok',{method:'POST',body:{p_email:em}});
     if(!ok){err('هذا الإيميل غير معتمد لدخول اللوحة.');return}
-    await auth('otp',{email:em,create_user:true});loginView('',em)}
+    await auth('otp?redirect_to='+encodeURIComponent(location.origin+'/admin'),{email:em,create_user:true});loginView('',em)}
    else{keep(await auth('verify',{type:'email',email,token:$('#cd').value.trim()}));start()}}
   catch(x){const m=String(x.message);err(/expired|invalid/i.test(m)?'الرمز غير صحيح أو انتهت صلاحيته. اطلب رمزًا جديدًا.':/rate|security purposes|too many/i.test(m)?'طلبات كثيرة. انتظر قليلًا ثم حاول.':m)}
   finally{btn.disabled=false}}}
 $('#out').onclick=async()=>{try{await api('/auth/v1/logout',{method:'POST'})}catch{}keep(null);loginView()};
 
-async function start(){if(location.hash)history.replaceState(null,'',location.pathname);if(!sess){loginView();return}
+async function start(){
+ if(location.hash.length>1){const p=new URLSearchParams(location.hash.slice(1));history.replaceState(null,'',location.pathname);
+  if(p.get('access_token')){try{const at=p.get('access_token'),r=await fetch(SB+'/auth/v1/user',{headers:{apikey:KEY,Authorization:'Bearer '+at}});if(!r.ok)throw 0;
+    keep({access_token:at,refresh_token:p.get('refresh_token'),expires_at:Math.floor(Date.now()/1000)+(+p.get('expires_in')||3600),user:await r.json()})}catch{loginView('تعذّر الدخول بهذا الرابط. اطلب رسالة جديدة.');return}}
+  else if(p.get('error_description')){loginView('الرابط منتهي أو مستعمل. اطلب رسالة جديدة.');return}}
+ if(!sess){loginView();return}
  try{me=await api('/rest/v1/rpc/admin_me',{method:'POST',body:{}})}catch(e){keep(null);loginView('انتهت الجلسة، ادخل من جديد.');return}
- if(!me){loginView('ادخل برمز التحقق للوصول إلى اللوحة.');return}
+ if(!me){loginView('ادخل برسالة التحقق للوصول إلى اللوحة.');return}
  $('#out').hidden=false;$('#who').textContent=(me.name||me.email)+' · '+({owner:'مالك',editor:'محرّر',pending:'موقوف'}[me.role]);
  if(me.role==='pending'){app.innerHTML=`<div class="card login center"><h2>الحساب موقوف</h2><p class="muted">حسابك موقوف حاليًا. اطلب من مالك اللوحة تفعيله من تبويب «الأدمنز».</p></div>`;return}
  await loadCats();render()}
