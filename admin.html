@@ -96,24 +96,22 @@ function shrink(file,max=720){return new Promise((res,rej)=>{const im=new Image(
 /* ───── الدخول ───── */
 let me=null,tab='s',cats=[],curCat='',qs=[],cur=null,search='';
 function loginView(msg='',email=''){$('#out').hidden=true;$('#who').textContent='';
- const step=email?2:1;
- app.innerHTML=`<form class="card login" id="lf"><h2 style="margin:0 0 6px">دخول الأدمن</h2>
-<p class="muted" style="margin:0">${step===1?'للإيميلات المعتمدة فقط. نرسل رسالة تحقق إلى بريدك، بلا كلمة سر.':'أرسلنا رسالة تحقق إلى <b dir="ltr">'+esc(email)+'</b>. افتح رابط الدخول اللي فيها من هذا المتصفح، أو اكتب الرمز هنا إن وصلك رمز.'}</p>
+ const sent=!!email;
+ app.innerHTML=`<form class="card login" id="lf"><h2 style="margin:0 0 6px">${sent?'افتح بريدك':'دخول الأدمن'}</h2>
+<p class="muted" style="margin:0">${sent?'أرسلنا رابط الدخول إلى <b dir="ltr">'+esc(email)+'</b>. افتحه من هذا المتصفح وتدخل اللوحة مباشرة.':'للإيميلات المعتمدة فقط. نرسل رابط دخول إلى بريدك، بلا كلمة سر.'}</p>
 <p id="lerr" style="margin:10px 0 0;font-weight:800" ${msg?'':'hidden'}>${esc(msg)}</p>
-${step===1?'<label>الإيميل</label><input type="email" id="em" required autocomplete="username" dir="ltr">'
- :'<label>رمز التحقق</label><input type="text" id="cd" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" dir="ltr" style="letter-spacing:.3em;text-align:center;font-size:22px">'}
-<div class="row" style="margin-top:16px"><button class="btn primary grow">${step===1?'أرسل رسالة التحقق':'دخول بالرمز'}</button>${step===2?'<button type="button" class="btn" id="bk">تغيير الإيميل</button>':''}</div></form>`;
+${sent?'':'<label>الإيميل</label><input type="email" id="em" required autocomplete="username" dir="ltr">'}
+<div class="row" style="margin-top:16px"><button class="btn primary grow">${sent?'أرسل الرابط مرة ثانية':'أرسل رابط الدخول'}</button>${sent?'<button type="button" class="btn" id="bk">تغيير الإيميل</button>':''}</div></form>`;
  const err=m=>{const p=$('#lerr');p.textContent=m;p.hidden=!m};
  if($('#bk'))$('#bk').onclick=()=>loginView();
- ($('#em')||$('#cd')).focus();
+ if($('#em'))$('#em').focus();
  $('#lf').onsubmit=async e=>{e.preventDefault();const btn=e.target.querySelector('.btn.primary');btn.disabled=true;err('');
-  try{
-   if(step===1){const em=$('#em').value.trim().toLowerCase();
-    const ok=await api('/rest/v1/rpc/admin_email_ok',{method:'POST',body:{p_email:em}});
-    if(!ok){err('هذا الإيميل غير معتمد لدخول اللوحة.');return}
-    await auth('otp?redirect_to='+encodeURIComponent(location.origin+'/admin'),{email:em,create_user:true});loginView('',em)}
-   else{keep(await auth('verify',{type:'email',email,token:$('#cd').value.trim()}));start()}}
-  catch(x){const m=String(x.message);err(/expired|invalid/i.test(m)?'الرمز غير صحيح أو انتهت صلاحيته. اطلب رمزًا جديدًا.':/rate|security purposes|too many/i.test(m)?'طلبات كثيرة. انتظر قليلًا ثم حاول.':m)}
+  try{const em=sent?email:$('#em').value.trim().toLowerCase();
+   const ok=await api('/rest/v1/rpc/admin_email_ok',{method:'POST',body:{p_email:em}});
+   if(!ok){err('هذا الإيميل غير معتمد لدخول اللوحة.');return}
+   await auth('otp?redirect_to='+encodeURIComponent(location.origin+'/admin'),{email:em,create_user:true});
+   loginView(sent?'أرسلنا رابطًا جديدًا.':'',em)}
+  catch(x){const m=String(x.message);err(/rate|security purposes|too many/i.test(m)?'طلبات كثيرة. انتظر دقيقة ثم حاول.':m)}
   finally{btn.disabled=false}}}
 $('#out').onclick=async()=>{try{await api('/auth/v1/logout',{method:'POST'})}catch{}keep(null);loginView()};
 
@@ -124,7 +122,7 @@ async function start(){
   else if(p.get('error_description')){loginView('الرابط منتهي أو مستعمل. اطلب رسالة جديدة.');return}}
  if(!sess){loginView();return}
  try{me=await api('/rest/v1/rpc/admin_me',{method:'POST',body:{}})}catch(e){keep(null);loginView('انتهت الجلسة، ادخل من جديد.');return}
- if(!me){loginView('ادخل برسالة التحقق للوصول إلى اللوحة.');return}
+ if(!me){loginView('ادخل برابط يصل إلى بريدك للوصول إلى اللوحة.');return}
  $('#out').hidden=false;$('#who').textContent=(me.name||me.email)+' · '+({owner:'مالك',editor:'محرّر',pending:'موقوف'}[me.role]);
  if(me.role==='pending'){app.innerHTML=`<div class="card login center"><h2>الحساب موقوف</h2><p class="muted">حسابك موقوف حاليًا. اطلب من مالك اللوحة تفعيله من تبويب «الأدمنز».</p></div>`;return}
  await loadCats();render()}
@@ -218,7 +216,7 @@ function catDlg(c){const d=$('#dlg'),isNew=!c;c=c||{name:'',emoji:'',world:'',im
    d.close();if(curCat===c.name)curCat=name;await loadCats();render();toast('حُفظت الفئة')}catch(err){toast(err.message)}}}
 
 /* الأدمنز */
-function aView(rows,inv){return `<div class="card" style="margin-bottom:14px"><h2 style="margin:0 0 4px">إضافة إيميل أدمن</h2><p class="muted" style="margin:0 0 10px">الإيميلات المعتمدة هنا فقط تقدر تدخل اللوحة، وكل دخول برمز تحقق يصل إلى البريد نفسه. لا أحد غير المالك يقدر يضيف إيميلًا.</p>
+function aView(rows,inv){return `<div class="card" style="margin-bottom:14px"><h2 style="margin:0 0 4px">إضافة إيميل أدمن</h2><p class="muted" style="margin:0 0 10px">الإيميلات المعتمدة هنا فقط تقدر تدخل اللوحة، وكل دخول برابط يصل إلى البريد نفسه. لا أحد غير المالك يقدر يضيف إيميلًا.</p>
 <form id="invf" class="row"><input type="email" id="invE" class="grow" placeholder="إيميل الأدمن" required><input type="text" id="invN" class="grow" placeholder="الاسم (اختياري)" maxlength="40"><input type="hidden" id="invR" value="editor"><button class="btn primary">إضافة</button></form>
 ${inv.length?`<h3 style="margin:16px 0 6px">إيميلات معتمدة لم تدخل بعد (${inv.length})</h3><table><tbody>${inv.map(r=>`<tr><td>${esc(r.name)||'—'}</td><td dir="ltr" style="text-align:right">${esc(r.email)}</td><td><span class="pill ${r.role}">${r.role==='owner'?'مالك':'محرّر'}</span></td><td><button class="btn sm danger" data-uninv="${esc(r.email)}">إزالة</button></td></tr>`).join('')}</tbody></table>`:''}</div>
 <div class="card"><h2 style="margin:0 0 10px">الأدمنز الحاليون</h2>
@@ -276,7 +274,7 @@ app.addEventListener('change',async e=>{if(e.target.id==='cBulk'){const files=[.
  if(e.target.id==='catSel'){curCat=e.target.value;cur=null;search='';render()}
  if(e.target.id==='qFile'){const f=e.target.files[0];if(f){const u=URL.createObjectURL(f),o=$('#qImg');o.outerHTML=`<img id="qImg" src="${u}" alt="">`}}});
 app.addEventListener('input',e=>{if(e.target.id==='uSr'){uSearch=e.target.value;const t=uSearch.trim().toLowerCase();$('#uBody').innerHTML=uRows(users.filter(u=>!t||u.email.toLowerCase().includes(t)||u.name.toLowerCase().includes(t)))}if(e.target.id==='srch'){search=e.target.value;$('#qlist').innerHTML=qListHTML()}if(e.target.dataset.h!==undefined||e.target.id==='qAns')warn()});
-app.addEventListener('submit',async e=>{if(e.target.id==='invf'){e.preventDefault();const email=$('#invE').value.trim().toLowerCase();try{await upsert('invites',[{email,name:$('#invN').value.trim(),role:$('#invR').value}]);toast('تمت الإضافة. يدخل من صفحة الأدمن برمز يصله على بريده');render()}catch(err){toast(err.message)}return}
+app.addEventListener('submit',async e=>{if(e.target.id==='invf'){e.preventDefault();const email=$('#invE').value.trim().toLowerCase();try{await upsert('invites',[{email,name:$('#invN').value.trim(),role:$('#invR').value}]);toast('تمت الإضافة. يدخل من صفحة الأدمن برابط يصله على بريده');render()}catch(err){toast(err.message)}return}
  if(e.target.id!=='qf')return;e.preventDefault();const btn=e.target.querySelector('.btn.primary');btn.disabled=true;
  try{const hints=[...document.querySelectorAll('[data-h]')].map(i=>i.value.trim()),explains=[...document.querySelectorAll('[data-e]')].map(i=>i.value.trim());
   let image_url=cur.image_url;const f=$('#qFile').files[0];if(f)image_url=await upload('q/'+safeKey(cur.id)+'-'+Date.now().toString(36)+'.jpg',await shrink(f));
