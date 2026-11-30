@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/v64yR1mZma8m0hAvv1TgkkAFLtNrKQk0y79JMi+M5s=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wetkpzfqgtcljexepgyy.supabase.co; connect-src 'self' https://wetkpzfqgtcljexepgyy.supabase.co wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 wss://broker.hivemq.com:8884; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RDD5Bh8YdQ/Sy520GrSfLNVWI9PhRgQ2abnzzLbKOXY=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wetkpzfqgtcljexepgyy.supabase.co; connect-src 'self' https://wetkpzfqgtcljexepgyy.supabase.co wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 wss://broker.hivemq.com:8884; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>خمس تلميحات</title>
@@ -364,7 +364,7 @@ body.player .wrap{max-width:1500px;padding:clamp(12px,2.2vw,36px)}
         <button data-m="ladder">دليل سلّم التلميحات</button>
         <button data-m="stats">نتائج الاختبار والتصدير</button>
         <button data-m="screen">مساعدة شاشة اللاعبين</button>
-        <small>خمس تلميحات · Beta 1.7</small>
+        <small>خمس تلميحات · Beta 1.8</small>
       </div>
     </details>
   </div>
@@ -847,7 +847,7 @@ setInterval(()=>{const rc=$('#roomChip'),sec=Math.floor(Date.now()/1000);rc.hidd
 if(S.room){S.players.forEach(x=>x.on=false);connectRoom()}
 
 /* ───── الحساب والرصيد ───── */
-const PAY=false;
+let PAY=false;let paidId=(ONLINE_Q=>ONLINE_Q&&/^[0-9a-f-]{36}$/i.test(ONLINE_Q)?ONLINE_Q:'')(new URLSearchParams(location.search).get('paid'));if(paidId)history.replaceState(null,'',location.pathname);
 let sess=null,credits=null,isAdm=false,busy=false,acctMode='in',PKGS=null;
 try{sess=JSON.parse(localStorage.getItem('fc-admin-sess'))}catch{}
 const keepSess=x=>{sess=x;try{x?localStorage.setItem('fc-admin-sess',JSON.stringify(x)):localStorage.removeItem('fc-admin-sess')}catch{}};
@@ -863,7 +863,7 @@ async function sbq(path,{method='GET',body}={}){if(sess&&sess.expires_at*1000-Da
  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch{}if(!r.ok)throw new Error(j?.message||t||String(r.status));return j}
 const rpc=(fn,args)=>sbq('/rest/v1/rpc/'+fn,{method:'POST',body:args||{}});
 function paintAcct(){document.querySelectorAll('[data-m=ladder],[data-m=stats]').forEach(x=>x.hidden=ONLINE&&!isAdm);const b=$('#acctBtn');if(!ONLINE){b.hidden=true;return}b.hidden=false;b.textContent=!sess?'👤 دخول':isAdm?'🎟 أدمن':'🎟 '+(credits??'…')}
-async function loadProfile(){if(!ONLINE)return;if(sess){try{const r=await sbq('/rest/v1/profiles?select=credits,name&user_id=eq.'+sess.user.id);credits=r[0]?.credits??0;isAdm=!!(await rpc('is_admin'))}catch{}}if(!sess){credits=null;isAdm=false}paintAcct();if($('#acctDlg').open)openAccount()}
+async function loadProfile(){if(!ONLINE)return;if(sess){try{const r=await sbq('/rest/v1/profiles?select=credits,name&user_id=eq.'+sess.user.id);credits=r[0]?.credits??0;isAdm=!!(await rpc('is_admin'))}catch{}try{PAY=!!(await rpc('pay_open'))}catch{PAY=false}if(paidId){const id=paidId;paidId='';try{const c=await rpc('confirm_purchase',{p_id:id});credits=c.credits;if(c.status==='paid'){localStorage.removeItem('fc_pend');toast('تم الدفع · أُضيفت '+c.games+' مباراة لرصيدك')}else if(c.status==='pending')toast('الدفع لم يكتمل بعد. إذا دفعت، حدّث الصفحة بعد دقيقة.');else toast('لم يتم الدفع. ما انخصم منك شيء.')}catch{toast('تعذّر التحقق من الدفع. حدّث الصفحة.')}}else if(localStorage.getItem('fc_pend')){try{const c=await rpc('confirm_pending');if(c.credits!=null)credits=c.credits;if(c.paid)toast('تم الدفع · أُضيف الرصيد لحسابك');if(!c.pending)localStorage.removeItem('fc_pend')}catch{}}}else PAY=false;if(!sess){credits=null;isAdm=false}paintAcct();if($('#acctDlg').open)openAccount()}
 const sar=h=>(h/100).toFixed(h%100?2:0)+' ريال';
 let pendMail='';
 async function openAccount(msg=''){const d=$('#acctDlg');
@@ -894,6 +894,7 @@ $('#acctDlg').addEventListener('submit',async e=>{e.preventDefault();
   else{const j=await authReq('signup',{email,password,data:{name:$('#aName').value.trim()}});if(j.access_token){keepSess(j);await loadProfile();$('#acctDlg').close();toast('تم إنشاء حسابك · عندك مباراة مجانية');if(pendingBegin&&S.view==='draw')beginOnline()}else{pendMail=email;openAccount()}}}
  catch(err){const m=String(err.message);if(/not confirmed/i.test(m)){pendMail=email;openAccount('هذا الحساب لم يُؤكَّد بعد.')}else aErr(/Failed to fetch|NetworkError/i.test(m)?'ما في اتصال بالإنترنت. تأكد وجرّب.':authMsg(m))}finally{btn.disabled=false}});
 $('#acctDlg').addEventListener('click',async e=>{const a=e.target.closest('[data-acct]')?.dataset.acct;
+ const bb=e.target.closest('[data-buy]');if(bb&&PAY&&!bb.disabled){bb.disabled=true;bb.textContent='…';try{const r=await rpc('create_purchase',{p_package:bb.dataset.buy});if(!/^https:\/\//.test(r?.url||''))throw new Error('bad');localStorage.setItem('fc_pend','1');location.href=r.url}catch(err){bb.disabled=false;bb.textContent='اشترِ';const m=String(err.message);toast(/too_many/.test(m)?'طلبات كثيرة. جرّب بعد ساعة.':/pay_closed|pay_not_configured/.test(m)?'الدفع غير متاح حاليًا.':'تعذّر فتح صفحة الدفع. جرّب مرة ثانية.')}return}
  if(a==='swap'){acctMode=acctMode==='in'?'up':'in';openAccount()}
  if(a==='chmail'){pendMail='';acctMode='up';openAccount()}
  if(a==='tologin'){pendMail='';acctMode='in';openAccount()}
