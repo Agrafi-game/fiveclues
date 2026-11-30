@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CrJ3jUpMXY9quQw16NXKzuiccFf9GoeX+WBo7aFAhRg=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wetkpzfqgtcljexepgyy.supabase.co; connect-src 'self' https://wetkpzfqgtcljexepgyy.supabase.co wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 wss://broker.hivemq.com:8884; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sBWhPZF7Vd7JqyMtXH8/ZFgK/who13K8MG4EVHmEs9Y=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wetkpzfqgtcljexepgyy.supabase.co; connect-src 'self' https://wetkpzfqgtcljexepgyy.supabase.co wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 wss://broker.hivemq.com:8884; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
@@ -140,14 +140,19 @@ async function loadCats(){cats=await q('categories','select=*&order=sort.asc,nam
 async function loadQs(){qs=curCat?await q('questions','cat='+eq(curCat)+'&select=*&order=answer.asc'):[]}
 
 /* ───── الواجهة ───── */
-const TABS=[['s','الإحصائيات'],['p','المشتريات'],['u','المستخدمون'],['q','الأسئلة والتلميحات'],['c','الفئات'],['a','الأدمنز'],['i','استيراد']];
-async function render(){const tabs=`<div class="tabs">${TABS.filter(t=>t[0]!=='a'&&t[0]!=='i'||me.role==='owner').map(t=>`<button class="btn sm ${tab===t[0]?'on':''}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div>`;
+let repN=null;
+const TABS=[['s','الإحصائيات'],['r','البلاغات'],['p','المشتريات'],['u','المستخدمون'],['q','الأسئلة والتلميحات'],['c','الفئات'],['a','الأدمنز'],['i','استيراد']];
+async function loadReps(){let reps=[],ans={};
+ try{try{reps=await q('reports','select=id,qid,kind,hint,tag,note,created_at&order=created_at.desc&limit=500')}catch{reps=(await q('reports','select=qid,created_at&order=created_at.desc&limit=500')).map(r=>({...r,kind:'image'}))}const ids=[...new Set(reps.map(r=>r.qid))].slice(0,100);if(ids.length)(await q('questions','select=id,answer,cat,hints&id=in.('+ids.map(x=>'"'+x.replace(/"/g,'')+'"').join(',')+')')).forEach(x=>ans[x.id]=x)}catch{}
+ repN=reps.length;return{reps,ans}}
+async function render(){let R=null;if(tab==='r'||repN===null)R=await loadReps();
+ const tabs=`<div class="tabs">${TABS.filter(t=>t[0]!=='a'&&t[0]!=='i'||me.role==='owner').map(t=>`<button class="btn sm ${tab===t[0]?'on':''}" data-tab="${t[0]}">${t[1]}${t[0]==='r'&&repN?' ('+repN+')':''}</button>`).join('')}</div>`;
+ if(tab==='r'){app.innerHTML=tabs+rView(R.reps,R.ans);return}
  if(tab==='q'){await loadQs();app.innerHTML=tabs+qView()}
  else if(tab==='c'){app.innerHTML=tabs+cView()}
  else if(tab==='a'){const rows=await q('admins','select=*&order=created_at.asc'),inv=await q('invites','select=*&order=created_at.asc');app.innerHTML=tabs+aView(rows,inv)}
- else if(tab==='s'){const st=await api('/rest/v1/rpc/admin_stats',{method:'POST',body:{}});let reps=[],ans={};
-  try{try{reps=await q('reports','select=id,qid,kind,hint,tag,note,created_at&order=created_at.desc&limit=500')}catch{reps=(await q('reports','select=qid,created_at&order=created_at.desc&limit=500')).map(r=>({...r,kind:'image'}))}const ids=[...new Set(reps.map(r=>r.qid))].slice(0,100);if(ids.length)(await q('questions','select=id,answer,cat,hints&id=in.('+ids.map(x=>'"'+x.replace(/"/g,'')+'"').join(',')+')')).forEach(x=>ans[x.id]=x)}catch{}
-  app.innerHTML=tabs+sView(st)+rView(reps,ans)}
+ else if(tab==='s'){const st=await api('/rest/v1/rpc/admin_stats',{method:'POST',body:{}});
+  app.innerHTML=tabs+sView(st)+(repN?`<div class="card" style="margin-top:14px"><b>${repN} بلاغ بانتظار المراجعة.</b> <button class="btn sm" data-tab="r">افتح البلاغات</button></div>`:'')}
  else if(tab==='p'){purs=await q('purchases','select=*&order=created_at.desc&limit=500');pkgs=await q('packages','select=*&order=sort.asc');app.innerHTML=tabs+pView()}
  else if(tab==='u'){users=await q('profiles','select=*&order=created_at.desc&limit=1000');app.innerHTML=tabs+uView()}
  else app.innerHTML=tabs+iView()}
@@ -157,12 +162,12 @@ const dt=x=>x?new Date(x).toLocaleString('ar-SA-u-ca-gregory-nu-latn',{dateStyle
 const STN={paid:'مدفوعة',manual:'يدوية',pending:'معلّقة',failed:'فشلت',refunded:'مستردّة'};
 /* الإحصائيات */
 function rView(all,ans){const reps=all.filter(r=>r.kind!=='hint'),hn=all.filter(r=>r.kind==='hint');const by={};reps.forEach(r=>by[r.qid]=(by[r.qid]||0)+1);const ids=Object.keys(by).sort((a,b)=>by[b]-by[a]);
- return `<div class="card" style="margin-top:14px"><h2 style="margin:0 0 4px">بلاغات الصور (${ids.length})</h2><p class="muted" style="margin:0 0 10px">لاعبون بلّغوا أن صورة الإجابة غير مطابقة. صحّح الصورة من تبويب الأسئلة ثم اضغط «تم».</p>
+ return `<div class="card"><h2 style="margin:0 0 4px">بلاغات الصور (${ids.length})</h2><p class="muted" style="margin:0 0 10px">لاعبون بلّغوا أن صورة الإجابة غير مطابقة. صحّح الصورة من تبويب الأسئلة ثم اضغط «تم».</p>
 ${ids.length?`<table><thead><tr><th>الإجابة</th><th>الفئة</th><th>البلاغات</th><th></th></tr></thead><tbody>${ids.map(id=>`<tr><td>${esc(ans[id]?.answer||id)}</td><td>${esc(ans[id]?.cat||'')}</td><td>${by[id]}</td><td><button class="btn sm" data-repdone="${esc(id)}">تم</button></td></tr>`).join('')}</tbody></table>`:'<p class="muted">لا بلاغات حاليًا.</p>'}</div>
 <div class="card" style="margin-top:14px"><h2 style="margin:0 0 4px">ملاحظات التلميحات (${hn.length})</h2><p class="muted" style="margin:0 0 10px">ملاحظات المشرفين على تلميح بعينه أثناء اللعب. عدّل التلميح من تبويب الأسئلة ثم اضغط «تم».</p>
 ${hn.length?`<table><thead><tr><th>الإجابة</th><th>الفئة</th><th>التلميح</th><th>الملاحظة</th><th>التاريخ</th><th></th></tr></thead><tbody>${hn.map(r=>`<tr><td>${esc(ans[r.qid]?.answer||r.qid)}</td><td>${esc(ans[r.qid]?.cat||'')}</td><td><b>${esc(r.hint)}.</b> ${esc(ans[r.qid]?.hints?.[r.hint-1]||'')}</td><td><b>${esc(r.tag)}</b>${r.note?'<br>'+esc(r.note):''}</td><td>${dt(r.created_at)}</td><td><button class="btn sm" data-notedone="${esc(r.id)}">تم</button></td></tr>`).join('')}</tbody></table>`:'<p class="muted">لا ملاحظات حاليًا.</p>'}</div>`}
-app.addEventListener('click',async e=>{const n=e.target.closest('[data-notedone]');if(n){try{await del('reports','id=eq.'+(+n.dataset.notedone));toast('تم');render()}catch(x){toast(x.message)}return}
- const b=e.target.closest('[data-repdone]');if(!b)return;try{await del('reports','kind=eq.image&qid='+eq(b.dataset.repdone));toast('تم');render()}catch(x){toast(x.message)}});
+app.addEventListener('click',async e=>{const n=e.target.closest('[data-notedone]');if(n){try{n.disabled=true;await del('reports','id=eq.'+(+n.dataset.notedone));repN=null;toast('أُزيل البلاغ');await render()}catch(x){toast(x.message)}return}
+ const b=e.target.closest('[data-repdone]');if(!b)return;try{b.disabled=true;await del('reports','kind=eq.image&qid='+eq(b.dataset.repdone));repN=null;toast('أُزيل البلاغ');await render()}catch(x){toast(x.message)}});
 function sView(x){const mx=Math.max(1,...x.top_cats.map(c=>c.n)),md=Math.max(1,...x.by_day.map(d=>d.games));
  return `<div class="kpis"><div class="kpi"><small>إجمالي المبيعات</small><b>${sar(x.revenue_halalas)}</b><span>آخر 30 يومًا: ${sar(x.revenue_30d_halalas)}</span></div>
 <div class="kpi"><small>عمليات شراء مدفوعة</small><b>${x.paid_count}</b></div>
