@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gEehsqS7eDENpKhYiGHvIv1qpOk+AK9QU75DxXc6IMU=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wetkpzfqgtcljexepgyy.supabase.co; connect-src 'self' https://wetkpzfqgtcljexepgyy.supabase.co wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 wss://broker.hivemq.com:8884; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lbRkz0tBVisyQFd6rVknG9asrpc7IdiLHL2redDkaiE=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wetkpzfqgtcljexepgyy.supabase.co; connect-src 'self' https://wetkpzfqgtcljexepgyy.supabase.co wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 wss://broker.hivemq.com:8884; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>خمس تلميحات</title>
@@ -745,7 +745,7 @@ function newMatch(keep){if(S.played.length&&S.view!=='end'&&!confirm('تبدأ �
 app.addEventListener('submit',e=>{e.preventDefault();
  if(e.target.id==='homeForm'){const a=$('#t0').value.trim(),b=$('#t1').value.trim();if(!a||!b||a===b){toast('اكتب اسمين مختلفين');sfx('wrong');return}
   const size=e.target.size.value;if(size!==S.size)S.picked=[];S.teams=[a,b];S.size=size;S.tsec=+e.target.tsec?.value||60;TIMER=tms();S.view='cats';sfx('go');change();scrollTo(0,0)}
- else if(e.target.id==='noteForm'){const q=Q(),i=+$('#nHint').value;notes.push({id:q.id,cat:q.cat,answer:q.a,hint:i+1,clue:q.h[i],type:$('#nType').value,note:$('#nText').value.trim(),time:new Date().toISOString()});save();e.target.closest('details').open=false;toast('حُفظت الملاحظة')}
+ else if(e.target.id==='noteForm'){const q=Q(),i=+$('#nHint').value;notes.push({id:q.id,cat:q.cat,answer:q.a,hint:i+1,clue:q.h[i],type:$('#nType').value,note:$('#nText').value.trim(),time:new Date().toISOString()});save();const nn=notes[notes.length-1];e.target.closest('details').open=false;if(ONLINE&&sess)sbq('/rest/v1/reports',{method:'POST',body:{qid:nn.id,kind:'hint',hint:nn.hint,tag:String(nn.type).slice(0,40),note:String(nn.note).slice(0,600)}}).then(()=>toast('وصلت ملاحظتك للوحة الأدمن')).catch(err=>toast(/duplicate|23505|409/i.test(String(err.message))?'سبق أرسلت ملاحظة على هذا التلميح':'حُفظت هنا فقط · تعذّر إرسالها للوحة الأدمن'));else toast('حُفظت الملاحظة')}
 });
 app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
  if(d.world!==undefined){S.world=+d.world;sfx('tap');change();return}
