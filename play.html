@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xQtj8WuiM4/bqy9gL1n7V9GRzIQPMt3/LLKhzk50FuY=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wetkpzfqgtcljexepgyy.supabase.co; connect-src 'self' https://wetkpzfqgtcljexepgyy.supabase.co wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 wss://broker.hivemq.com:8884; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mPOmb85ysLX52Bd7vlN8ph7DVMAcY0t1Cyfugfm38PM=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wetkpzfqgtcljexepgyy.supabase.co; connect-src 'self' https://wetkpzfqgtcljexepgyy.supabase.co wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 wss://broker.hivemq.com:8884; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>خمس تلميحات</title>
@@ -499,8 +499,8 @@ const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const ANG={1:[0,0],2:[0,-90],3:[-90,0],4:[90,0],5:[0,90],6:[0,180]};
 const rot=v=>{const [x,y]=ANG[v]||ANG[1];return `rotateX(${x}deg) rotateY(${y}deg)`};
 const cube=(id,v)=>`<div class="dicewrap" id="w${id}"><div class="tilt"><div class="cube" id="${id}" style="transform:${rot(v)}">${[1,2,3,4,5,6].map(n=>`<div class="face f${n}">${Array.from({length:9},(_,i)=>`<i class="${PIPS[n].includes(i)?'p':''}"></i>`).join('')}</div>`).join('')}</div></div><div class="dshadow"></div></div>`;
-function rollCube(id,v,delay){const el=document.getElementById(id);if(!el||CALM||!el.animate)return;const [x,y]=ANG[v],d=1500;
- el.animate([{transform:`rotateX(${x+1080}deg) rotateY(${y-1440}deg) rotateZ(540deg)`},{transform:`rotateX(${x}deg) rotateY(${y}deg) rotateZ(0deg)`}],{duration:d,delay,easing:'cubic-bezier(.12,.75,.25,1)',fill:'backwards'});
+function rollCube(id,v,delay){const el=document.getElementById(id);if(!el||!el.animate)return;const [x,y]=ANG[v],d=CALM?900:1500;
+ el.animate([{transform:`rotateX(${x+1080}deg) rotateY(${y-1440}deg) rotateZ(540deg)`},{transform:`rotateX(${x}deg) rotateY(${y}deg) rotateZ(0deg)`}],{duration:d,delay,easing:'cubic-bezier(.12,.75,.25,1)',fill:'backwards'});if(CALM)return;
  el.closest('.dicewrap').animate([{transform:'translateY(-170px) scale(.75)',easing:'ease-in'},{transform:'translateY(0) scale(1.06,.9)',offset:.42,easing:'ease-out'},{transform:'translateY(-60px)',offset:.6,easing:'ease-in'},{transform:'translateY(0) scale(1.03,.95)',offset:.78,easing:'ease-out'},{transform:'translateY(-16px)',offset:.89,easing:'ease-in'},{transform:'translateY(0)'}],{duration:d,delay,fill:'backwards'})}
 const NUM=x=>Number.isFinite(+x)?Math.trunc(+x):0,W01=x=>x==null?null:(+x?1:0);
 function clean(s){s.scores=[NUM(s.scores?.[0]),NUM(s.scores?.[1])];s.rolls=[NUM(s.rolls?.[0]),NUM(s.rolls?.[1])];
@@ -759,7 +759,7 @@ function makeBoard(){const taken=new Set(),b={},n=sz().s;
  }return b}
 function roll(){let a,b;do{a=1+rnd(6);b=1+rnd(6)}while(a===b);S.rolls=[a,b];S.first=a>b?0:1;rolling=true;FX.roll=true;change();
  sfx('dice');setTimeout(()=>sfx('land'),640);setTimeout(()=>sfx('land'),860);
- setTimeout(()=>{rolling=false;change();sfx('winner');FXC.burst(70,undefined,S.first?.28:.72,.45)},CALM?300:1900)}
+ setTimeout(()=>{rolling=false;change();sfx('winner');FXC.burst(70,undefined,S.first?.28:.72,.45)},CALM?1200:1900)}
 function startQ(slot){const [i,j]=slot.split('-').map(Number),id=S.board[S.picked[i]]?.[j];if(!byId[id]||S.played.includes(id))return;
  Object.assign(S,{cur:id,level:0,closed:false,winner:null,out:[false,false],view:'q',buzz:null,ban:[],bzRun:false});startClock();preImg(byId[id]?.image);S.played.push(id);seen[id]={time:new Date().toISOString(),solved:false};FX.flip=0;sfx('go');setTimeout(()=>sfx('reveal',0),260);change();scrollTo(0,0)}
 function closeQ(w,by){if(S.view!=='q'||S.closed)return;const q=Q();if(w!==null&&S.out[w])return;S.buzz=null;S.bzRun=false;const pts=w===null?0:5-S.level;if(w!==null)S.scores[w]+=pts;
