@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aCUqqOZv4ChYdjBo8EjdzDBMJrEpISgScvXufl9hjHU=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wetkpzfqgtcljexepgyy.supabase.co; connect-src 'self' https://wetkpzfqgtcljexepgyy.supabase.co wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 wss://broker.hivemq.com:8884; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-b8c1RHIvmfiTHNSrYgvZkhdBwm92vaz6O2aFxiMPd6I=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wetkpzfqgtcljexepgyy.supabase.co; connect-src 'self' https://wetkpzfqgtcljexepgyy.supabase.co wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 wss://broker.hivemq.com:8884; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
@@ -112,7 +112,12 @@ async function cap(){const t=await tsLoad();return new Promise((res,rej)=>{const
  try{id=t.render(box,{sitekey:TS,language:'ar',appearance:'interaction-only',callback:x=>end(res,x),'error-callback':()=>{bad();return true},'timeout-callback':bad,'unsupported-callback':bad})}catch{bad()}})}
 const needCap=p=>!!TS&&/^(signup|recover|resend|otp|token\?grant_type=password)/.test(p);
 async function auth(path,body){if(needCap(path))body={...body,gotrue_meta_security:{captcha_token:await cap()}};const r=await fetch(SB+'/auth/v1/'+path,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.msg||j.error_description||j.message||'تعذّر الطلب');return j}
-async function fresh(){if(sess&&sess.expires_at*1000-Date.now()<60000){try{const j=await auth('token?grant_type=refresh_token',{refresh_token:sess.refresh_token});keep(j)}catch{keep(null);location.reload()}}}
+let rfP=null;
+function fresh(){if(!sess||sess.expires_at*1000-Date.now()>=60000)return;return rfP||(rfP=(async()=>{let o=null;try{o=JSON.parse(localStorage.getItem('fc-admin-sess'))}catch{}
+ if(o&&o.refresh_token&&o.refresh_token!==sess.refresh_token&&o.expires_at*1000-Date.now()>60000){sess=o;return}
+ try{const r=await fetch(SB+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:(o&&o.refresh_token)||sess.refresh_token})});
+  if(r.ok)keep(await r.json());else if([400,401,403].includes(r.status)){keep(null);location.reload()}}catch{}})().finally(()=>{rfP=null}))}
+addEventListener('storage',e=>{if(e.key!=='fc-admin-sess')return;let n=null;try{n=e.newValue?JSON.parse(e.newValue):null}catch{}if(n&&sess&&n.user?.id===sess.user?.id)sess=n;else if(!n&&sess){sess=null;location.reload()}});
 async function api(path,{method='GET',body,headers={},raw=false}={}){await fresh();
  const r=await fetch(SB+path,{method,headers:{apikey:KEY,Authorization:'Bearer '+(sess?.access_token||KEY),...(body&&!raw?{'Content-Type':'application/json'}:{}),...headers},body:raw?body:body?JSON.stringify(body):undefined});
  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch{}

@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0wtPE0KYyQNfTbKSyd6kEYRX8npIuto1CxQTGZrT5gk=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wetkpzfqgtcljexepgyy.supabase.co; connect-src 'self' https://wetkpzfqgtcljexepgyy.supabase.co wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 wss://broker.hivemq.com:8884; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-InNhV6QQFxNQI3w+deopvpMaOaWJcdSp7OlU++BM8v0=' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wetkpzfqgtcljexepgyy.supabase.co; connect-src 'self' https://wetkpzfqgtcljexepgyy.supabase.co wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 wss://broker.hivemq.com:8884; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>خمس تلميحات</title>
@@ -484,7 +484,7 @@ button.tile:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 0 v
         <button data-m="ladder">دليل سلّم التلميحات</button>
         <button data-m="stats">نتائج الاختبار والتصدير</button>
         <button data-m="screen">مساعدة شاشة اللاعبين</button>
-        <small>خمس تلميحات · Beta 2.2</small>
+        <small>خمس تلميحات · Beta 2.3</small>
       </div>
     </details>
   </div>
@@ -1077,21 +1077,31 @@ async function cap(){const t=await tsLoad();return new Promise((res,rej)=>{const
  try{id=t.render(box,{sitekey:TS,language:'ar',appearance:'interaction-only',callback:x=>end(res,x),'error-callback':()=>{bad();return true},'timeout-callback':bad,'unsupported-callback':bad})}catch{bad()}})}
 const needCap=p=>!!TS&&/^(signup|recover|resend|otp|token\?grant_type=password)/.test(p);
 async function authReq(path,body){if(needCap(path))body={...body,gotrue_meta_security:{captcha_token:await cap()}};const r=await fetch(SB+'/auth/v1/'+path,{method:'POST',headers:{apikey:SBKEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.msg||j.error_description||j.message||'err');return j}
-async function sbq(path,{method='GET',body}={}){if(sess&&sess.expires_at*1000-Date.now()<60000){try{keepSess(await authReq('token?grant_type=refresh_token',{refresh_token:sess.refresh_token}))}catch{keepSess(null)}}
+let rfP=null;
+function refreshSess(){return rfP||(rfP=(async()=>{let o=null;try{o=JSON.parse(localStorage.getItem('fc-admin-sess'))}catch{}
+ if(o&&o.refresh_token&&o.refresh_token!==sess.refresh_token&&o.expires_at*1000-Date.now()>60000){sess=o;return}
+ try{const r=await fetch(SB+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SBKEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:(o&&o.refresh_token)||sess.refresh_token})});
+  if(r.ok)keepSess(await r.json());else if([400,401,403].includes(r.status))keepSess(null)}catch{}})().finally(()=>{rfP=null}))}
+async function sbq(path,{method='GET',body}={}){if(sess&&sess.expires_at*1000-Date.now()<60000)await refreshSess();
  const r=await fetch(SB+path,{method,headers:{apikey:SBKEY,Authorization:'Bearer '+(sess?.access_token||SBKEY),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch{}if(!r.ok)throw new Error(j?.message||t||String(r.status));return j}
 const rpc=(fn,args)=>sbq('/rest/v1/rpc/'+fn,{method:'POST',body:args||{}});
 function paintAcct(){document.querySelectorAll('[data-m=ladder],[data-m=stats]').forEach(x=>x.hidden=ONLINE&&!isAdm);const b=$('#acctBtn');if(!ONLINE){b.hidden=true;return}b.hidden=false;b.textContent=!sess?'👤 دخول':isAdm?'🎟 أدمن':'🎟 '+(credits??'…')}
 async function loadProfile(){if(!ONLINE)return;if(sess){try{const r=await sbq('/rest/v1/profiles?select=credits,name&user_id=eq.'+sess.user.id);credits=r[0]?.credits??0;isAdm=!!(await rpc('is_admin'))}catch{}try{PAY=!!(await rpc('pay_open'))}catch{PAY=false}if(paidId){const id=paidId;paidId='';try{const c=await rpc('confirm_purchase',{p_id:id});credits=c.credits;if(c.status==='paid'){localStorage.removeItem('fc_pend');toast('تم الدفع · أُضيفت '+c.games+' مباراة لرصيدك')}else if(c.status==='pending')toast('الدفع لم يكتمل بعد. إذا دفعت، حدّث الصفحة بعد دقيقة.');else toast('لم يتم الدفع. ما انخصم منك شيء.')}catch{toast('تعذّر التحقق من الدفع. حدّث الصفحة.')}}else if(localStorage.getItem('fc_pend')){try{const c=await rpc('confirm_pending');if(c.credits!=null)credits=c.credits;if(c.paid)toast('تم الدفع · أُضيف الرصيد لحسابك');if(!c.pending)localStorage.removeItem('fc_pend')}catch{}}}else PAY=false;if(!sess){credits=null;isAdm=false}paintAcct();if($('#acctDlg').open)openAccount()}
 const sar=h=>(h/100).toFixed(h%100?2:0)+' ريال';
-let pendMail='';
-async function openAccount(msg=''){const d=$('#acctDlg');
+let pendMail='',lastMail='',fgSent='';
+async function openAccount(msg=''){const d=$('#acctDlg');lastMail=$('#aEmail')?.value.trim()||lastMail;
+ if(!sess&&acctMode==='fg'){d.innerHTML=fgSent?`<button class="x" data-close aria-label="إغلاق">✕</button><h2>افتح إيميلك</h2><p>إذا كان <b dir="ltr">${esc(fgSent)}</b> مسجّلًا عندنا، وصلته الآن رسالة فيها رابط. اضغط الرابط واختر كلمة سر جديدة.</p><p style="color:var(--mut)">ما وصلت خلال دقيقتين؟ شيّك على الرسائل غير المرغوبة (Spam).</p><p class="ferr" id="aErr" hidden></p>
+<div class="row" style="margin-top:14px"><button type="button" class="btn primary" style="flex:1" data-acct="tologin">رجوع لتسجيل الدخول</button><button type="button" class="btn" data-acct="forgot">أرسل مرة ثانية</button></div>`
+  :`<button class="x" data-close aria-label="إغلاق">✕</button><h2>نسيت كلمة السر؟</h2><p style="color:var(--mut)">اكتب إيميل حسابك ونرسل لك رابطًا تختار منه كلمة سر جديدة.</p>
+<form id="acctForm"><label>الإيميل<input type="text" inputmode="email" id="aEmail" required autocomplete="username" dir="ltr" value="${esc(lastMail)}"></label><p class="ferr" id="aErr" hidden></p>
+<div class="row" style="margin-top:14px"><button class="btn primary" style="flex:1">أرسل رابط الاسترجاع</button><button type="button" class="btn" data-acct="tologin">رجوع</button></div></form>`;if(!d.open)d.showModal();return}
  if(!sess&&pendMail){d.innerHTML=`<button class="x" data-close aria-label="إغلاق">✕</button><h2>افتح إيميلك</h2><p>أرسلنا رسالة تأكيد إلى <b dir="ltr">${esc(pendMail)}</b>. اضغط الرابط اللي فيها، وهذه الصفحة تكمل تلقائيًا.</p><p style="color:var(--mut)">ما وصلت؟ شيّك على الرسائل غير المرغوبة (Spam).</p><p class="ferr" id="aErr" ${msg?'':'hidden'}>${esc(msg)}</p>
 <div class="row" style="margin-top:14px"><button type="button" class="btn primary" style="flex:1" data-acct="resend">أعد إرسال الرسالة</button><button type="button" class="btn" data-acct="chmail">غيّر الإيميل</button></div>
 <div class="row center" style="margin-top:10px"><button type="button" class="link" style="color:var(--mut)" data-acct="tologin">أكّدت حسابي · سجّل دخولي</button></div>`;if(!d.open)d.showModal();return}
  if(!sess)d.innerHTML=`<button class="x" data-close aria-label="إغلاق">✕</button><h2>${acctMode==='in'?'تسجيل الدخول':'حساب جديد'}</h2>${msg?`<p><b>${esc(msg)}</b></p>`:''}<p style="color:var(--mut)">${acctMode==='in'?'ادخل بحسابك لتبدأ مباراة.':'أول مباراة مجانية، وبعدها تشتري رصيد مباريات.'}</p>
-<form id="acctForm">${acctMode==='up'?'<label>الاسم<input type="text" id="aName" maxlength="40" required></label>':''}<label>الإيميل<input type="text" inputmode="email" id="aEmail" required autocomplete="username" dir="ltr"></label><p class="ferr" id="aErr" hidden></p><label>كلمة السر<input type="password" id="aPass" required minlength="8" autocomplete="${acctMode==='in'?'current-password':'new-password'}" dir="ltr"></label>
-<div class="row" style="margin-top:14px"><button class="btn primary" style="flex:1">${acctMode==='in'?'دخول':'إنشاء الحساب'}</button><button type="button" class="btn" data-acct="swap">${acctMode==='in'?'حساب جديد':'عندي حساب'}</button></div>${acctMode==='in'?'<div class="row center" style="margin-top:10px"><button type="button" class="link" style="color:var(--mut)" data-acct="forgot">نسيت كلمة السر؟</button></div>':''}</form>`;
+<form id="acctForm">${acctMode==='up'?'<label>الاسم<input type="text" id="aName" maxlength="40" required></label>':''}<label>الإيميل<input type="text" inputmode="email" id="aEmail" required autocomplete="username" dir="ltr" value="${esc(lastMail)}"></label><p class="ferr" id="aErr" hidden></p><label>كلمة السر<input type="password" id="aPass" required minlength="8" autocomplete="${acctMode==='in'?'current-password':'new-password'}" dir="ltr"></label>
+<div class="row" style="margin-top:14px"><button class="btn primary" style="flex:1">${acctMode==='in'?'دخول':'إنشاء الحساب'}</button><button type="button" class="btn" data-acct="swap">${acctMode==='in'?'حساب جديد':'عندي حساب'}</button></div><div class="row center" style="margin-top:10px"><button type="button" class="link" style="color:var(--purple)" data-acct="tofg">نسيت كلمة السر؟</button></div></form>`;
  else{if(!PKGS){try{PKGS=await sbq('/rest/v1/packages?select=*&active=eq.true&order=sort')}catch{PKGS=[]}}
   d.innerHTML=`<button class="x" data-close aria-label="إغلاق">✕</button><h2>حسابي</h2>${msg?`<p><b>${esc(msg)}</b></p>`:''}<p style="color:var(--mut);margin:0" dir="ltr">${esc(sess.user.email)}</p>
 <div class="credbox"><b class="num">${isAdm?'∞':credits??0}</b><span>${isAdm?'حساب أدمن: تلعب بلا خصم من الرصيد':'مباراة في رصيدك · كل مباراة تخصم واحدة'}</span></div>
@@ -1105,24 +1115,28 @@ const aErr=(m,ok)=>{const p=$('#aErr');if(!p){toast(m);return}p.textContent=m;p.
 const okEmail=x=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x);
 $('#acctDlg').addEventListener('submit',async e=>{e.preventDefault();
  if(e.target.id==='newPassForm'){const p=$('#nPass').value,btn=e.target.querySelector('.btn.primary');btn.disabled=true;
-  try{await sbq('/auth/v1/user',{method:'PUT',body:{password:p}});$('#acctDlg').close();toast('تم تغيير كلمة السر');loadProfile()}catch(err){aErr(authMsg(String(err.message)))}finally{btn.disabled=false}return}
- const email=$('#aEmail').value.trim(),password=$('#aPass').value,btn=e.target.querySelector('.btn.primary');
+  try{await sbq('/auth/v1/user',{method:'PUT',body:{password:p}});acctMode='in';fgSent='';$('#acctDlg').close();toast('تم تغيير كلمة السر · أنت داخل بحسابك');loadProfile()}catch(err){const m=String(err.message);aErr(/different from the old|same_password/i.test(m)?'اختر كلمة سر مختلفة عن القديمة':/JWT|session|401/i.test(m)?'انتهت صلاحية الرابط. اطلب رابطًا جديدًا من «نسيت كلمة السر؟»':netMsg(m))}finally{btn.disabled=false}return}
+ const email=$('#aEmail').value.trim(),btn=e.target.querySelector('.btn.primary');
  if(!okEmail(email)){aErr('صيغة الإيميل غير صحيحة. مثال: name@example.com');$('#aEmail').focus();return}
- aErr('');btn.disabled=true;
+ if(acctMode==='fg'){sendReset(email,btn);return}
+ const password=$('#aPass').value,bt=btn.textContent;aErr('');btn.disabled=true;btn.textContent='لحظة…';
  try{if(acctMode==='in'){keepSess(await authReq('token?grant_type=password',{email,password}));await loadProfile();$('#acctDlg').close();toast('أهلًا بك');sfx('pick');if(pendingBegin&&S.view==='draw')beginOnline()}
   else{const j=await authReq('signup',{email,password,data:{name:$('#aName').value.trim()}});if(j.access_token){keepSess(j);await loadProfile();$('#acctDlg').close();toast('تم إنشاء حسابك · عندك مباراة مجانية');if(pendingBegin&&S.view==='draw')beginOnline()}else{pendMail=email;openAccount()}}}
- catch(err){const m=String(err.message);if(/not confirmed/i.test(m)){pendMail=email;openAccount('هذا الحساب لم يُؤكَّد بعد.')}else aErr(/Failed to fetch|NetworkError/i.test(m)?'ما في اتصال بالإنترنت. تأكد وجرّب.':authMsg(m))}finally{btn.disabled=false}});
+ catch(err){const m=String(err.message);if(/not confirmed/i.test(m)){pendMail=email;openAccount('هذا الحساب لم يُؤكَّد بعد.')}else aErr(netMsg(m))}finally{btn.disabled=false;btn.textContent=bt}});
+const netMsg=m=>/Failed to fetch|NetworkError|Load failed/i.test(m)?'ما في اتصال بالإنترنت. تأكد وجرّب.':/captcha_load/.test(m)?'تعذّر تحميل التحقق الأمني. أوقف مانع الإعلانات أو غيّر الشبكة وجرّب.':authMsg(m);
+async function sendReset(email,btn){const bt=btn.textContent;aErr('');btn.disabled=true;btn.textContent='لحظة…';
+ try{await authReq('recover',{email});fgSent=email;lastMail=email;openAccount()}catch(err){btn.disabled=false;btn.textContent=bt;aErr(netMsg(String(err.message)))}}
 $('#acctDlg').addEventListener('click',async e=>{const a=e.target.closest('[data-acct]')?.dataset.acct;
  const bb=e.target.closest('[data-buy]');if(bb&&PAY&&!bb.disabled){bb.disabled=true;bb.textContent='…';try{const r=await rpc('create_purchase',{p_package:bb.dataset.buy});if(!/^https:\/\//.test(r?.url||''))throw new Error('bad');localStorage.setItem('fc_pend','1');location.href=r.url}catch(err){bb.disabled=false;bb.textContent='اشترِ';const m=String(err.message);toast(/too_many/.test(m)?'طلبات كثيرة. جرّب بعد ساعة.':/pay_closed|pay_not_configured/.test(m)?'الدفع غير متاح حاليًا.':'تعذّر فتح صفحة الدفع. جرّب مرة ثانية.')}return}
  if(a==='swap'){acctMode=acctMode==='in'?'up':'in';openAccount()}
  if(a==='chmail'){pendMail='';acctMode='up';openAccount()}
- if(a==='tologin'){pendMail='';acctMode='in';openAccount()}
+ if(a==='tologin'){pendMail='';fgSent='';acctMode='in';openAccount()}
+ if(a==='tofg'){fgSent='';acctMode='fg';openAccount();$('#aEmail')?.focus()}
  if(a==='resend'){const b=e.target.closest('[data-acct]');b.disabled=true;try{await authReq('resend',{type:'signup',email:pendMail});b.textContent='أرسلناها ✓';aErr('أرسلنا رسالة جديدة. قد تأخذ دقيقة.',true)}catch(err){b.disabled=false;aErr(authMsg(String(err.message)))}}
- if(a==='forgot'){const email=$('#aEmail').value.trim();if(!okEmail(email)){aErr('اكتب إيميلك في الخانة أولًا، ثم اضغط «نسيت كلمة السر؟»');$('#aEmail').focus();return}
-  try{await authReq('recover',{email});aErr('أرسلنا رابط إعادة التعيين إلى إيميلك. افتحه واختر كلمة سر جديدة.',true)}catch(err){aErr(authMsg(String(err.message)))}}
- if(a==='out'){try{await sbq('/auth/v1/logout',{method:'POST'})}catch{}keepSess(null);credits=null;isAdm=false;paintAcct();openAccount()}});
+ if(a==='forgot'&&fgSent)sendReset(fgSent,e.target.closest('[data-acct]'));
+ if(a==='out'){try{await sbq('/auth/v1/logout',{method:'POST'})}catch{}keepSess(null);credits=null;isAdm=false;acctMode='in';fgSent='';paintAcct();openAccount()}});
 let pendingBegin=false;
-async function beginOnline(){if(!sess){pendingBegin=true;acctMode='up';openAccount('أنشئ حسابك وابدأ · أول مباراة مجانية.');return}
+async function beginOnline(){if(!sess){pendingBegin=true;acctMode='up';fgSent='';openAccount('أنشئ حسابك وابدأ · أول مباراة مجانية.');return}
  pendingBegin=false;
  busy=true;toast('نجهّز المباراة…');
  try{const r=await rpc('start_game',{p_cats:S.picked,p_per:sz().s,p_exclude:Object.keys(seen).slice(-800)});
@@ -1144,7 +1158,7 @@ if(ONLINE&&/access_token=/.test(location.hash)){const p=new URLSearchParams(loca
  if(at&&rt)fetch(SB+'/auth/v1/user',{headers:{apikey:SBKEY,Authorization:'Bearer '+at}}).then(r=>r.ok?r.json():null).then(u=>{if(u&&u.id){if(sess&&sess.user&&sess.user.id!==u.id&&!confirm('هذا الرابط يدخلك بحساب آخر ('+u.email+'). تكمل؟'))return;keepSess({access_token:at,refresh_token:rt,expires_at:Math.floor(Date.now()/1000)+(+p.get('expires_in')||3600),user:u});
    if(p.get('type')==='recovery'){const d=$('#acctDlg');d.innerHTML=`<h2>كلمة سر جديدة</h2><p style="color:var(--mut)" dir="ltr">${esc(u.email)}</p><form id="newPassForm"><label>كلمة السر الجديدة<input type="password" id="nPass" required minlength="8" autocomplete="new-password" dir="ltr"></label><p class="ferr" id="aErr" hidden></p><div class="row" style="margin-top:14px"><button class="btn primary" style="flex:1">حفظ</button></div></form>`;d.showModal()}
    else toast('تم تأكيد حسابك · عندك مباراة مجانية');loadProfile()}}).catch(()=>{})}
-else if(ONLINE&&/error_description=/.test(location.hash)){history.replaceState(null,'',location.pathname);setTimeout(()=>toast('رابط التأكيد منتهي. سجّل الدخول أو اطلب رابطًا جديدًا.'),600)}
+else if(ONLINE&&/error_description=/.test(location.hash)){history.replaceState(null,'',location.pathname);setTimeout(()=>{acctMode='fg';fgSent='';openAccount();aErr('الرابط منتهي أو مستعمل. اطلب رابطًا جديدًا.')},600)}
 paintAcct();loadProfile();
 
 /* ───── تحديث الفئات من قاعدة البيانات ───── */
