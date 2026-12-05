@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VBWmi9aflDtBGaGWXFSIisyKPv0FyXWXJGEKH7gTveI=' https://challenges.cloudflare.com; frame-src 'self' https://challenges.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wetkpzfqgtcljexepgyy.supabase.co; connect-src 'self' https://wetkpzfqgtcljexepgyy.supabase.co wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 wss://broker.hivemq.com:8884; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-r6nWuSBXjiKJBW9DeIAKBghjJoWhZMpbBwF4xugp+XM=' https://challenges.cloudflare.com; frame-src 'self' https://challenges.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wetkpzfqgtcljexepgyy.supabase.co; connect-src 'self' https://wetkpzfqgtcljexepgyy.supabase.co wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 wss://broker.hivemq.com:8884; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>خمس تلميحات</title>
@@ -510,7 +510,7 @@ body.hpon #app{display:none}
         <button data-m="ladder">دليل سلّم التلميحات</button>
         <button data-m="stats">نتائج الاختبار والتصدير</button>
         <button data-m="screen">مساعدة شاشة اللاعبين</button>
-        <small>خمس تلميحات · Beta 2.6</small>
+        <small>خمس تلميحات · Beta 2.7</small>
       </div>
     </details>
   </div>
@@ -643,7 +643,7 @@ function clean(s){s.scores=[NUM(s.scores?.[0]),NUM(s.scores?.[1])];s.rolls=[NUM(
  s.review=(Array.isArray(s.review)?s.review:[]).slice(0,60).map(r=>({...r,id:String(r?.id??''),w:W01(r?.w),p:NUM(r?.p),pn:String(r?.pn??'').slice(0,16)}));s.solo=!!s.solo;s.judge=typeof s.judge==='string'&&/^[a-z0-9]{8}$/.test(s.judge)?s.judge:'';s.wby=String(s.wby??'').slice(0,16);s.hk=typeof s.hk==='string'?s.hk.slice(0,120):'';s.jx=typeof s.jx==='string'?s.jx.slice(0,20000):'';s.jv=null;
  s.buzz=s.buzz&&typeof s.buzz==='object'&&typeof s.buzz.id==='string'?{id:s.buzz.id.slice(0,8),name:String(s.buzz.name??'').slice(0,16),team:+s.buzz.team?1:0}:null;s.banned=(Array.isArray(s.banned)?s.banned:[]).filter(x=>typeof x==='string'&&/^[a-z0-9]{8}$/.test(x)).slice(0,60);s.pen=s.pen==='q'?'q':'hint';s.bz=!!s.bz;s.players=(Array.isArray(s.players)?s.players:[]).slice(0,60).filter(x=>x&&typeof x==='object').map(x=>({...x,id:String(x.id??''),name:String(x.name??'').slice(0,16),sc:NUM(x.sc)}));s.gone=(Array.isArray(s.gone)?s.gone:[]).filter(x=>typeof x==='string'&&/^[a-z0-9]{8}$/.test(x)).slice(0,60);return s}
 function diceHTML(s,rolling,done){return `<div class="dice2">${[0,1].map(i=>`<div class="die ${i?'b':'a'} ${done?(s.first===i?'win':'lose'):''}"><h3>${esc(s.teams[i])}</h3>${cube('cube'+i,s.rolls[i])}<div class="dval num ${done?'':'wait'}">${s.rolls[i]||''}</div></div>`).join('')}</div>`}
-function boardHTML(rows,interactive){const C=['l5','l1','l3','l2','l4','lx'];
+function boardHTML(rows,interactive){const C=['l3','l2','lx','l4','l3','l2'];
  return `<section class="card">${rows.map((b,i)=>`<div class="brow"><h3>${cimg(b.cat,b.img||'')||esc(b.emo||'')} ${esc(b.cat)}</h3><div class="tiles ${C[i%6]}">${b.used.map((u,j)=>u?`<div class="tile used ${u.w===0?'wa':u.w===1?'wb':''}">${u.w==null?'—':'‎+'+u.p}</div>`:interactive?`<button class="tile" data-slot="${i}-${j}" aria-label="${esc(b.cat)} ${j+1}">${j+1}</button>`:`<div class="tile">${j+1}</div>`).join('')}</div></div>`).join('')}</section>`}
 
 /* ───── كونفيتي ───── */
