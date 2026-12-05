@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-O/MxNQvDmnHQMyVprSUbfNnryIO7yVyeGQTsqeRUa8w=' https://challenges.cloudflare.com; frame-src 'self' https://challenges.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wetkpzfqgtcljexepgyy.supabase.co; connect-src 'self' https://wetkpzfqgtcljexepgyy.supabase.co wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 wss://broker.hivemq.com:8884; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-apj/HsyKrv3I/szBjEEBMzZ/GDi+Kz51RFGGhles95o=' https://challenges.cloudflare.com; frame-src 'self' https://challenges.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wetkpzfqgtcljexepgyy.supabase.co; connect-src 'self' https://wetkpzfqgtcljexepgyy.supabase.co wss://wetkpzfqgtcljexepgyy.supabase.co wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 wss://broker.hivemq.com:8884; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>خمس تلميحات</title>
@@ -509,7 +509,7 @@ body.hpon #app{display:none}
         <button data-m="new">مباراة جديدة</button>
         <button data-m="stats">نتائج الاختبار والتصدير</button>
         <button data-m="screen">مساعدة شاشة اللاعبين</button>
-        <small>خمس تلميحات · Beta 2.8</small>
+        <small>خمس تلميحات · Beta 2.9</small>
       </div>
     </details>
   </div>
@@ -529,7 +529,7 @@ body.hpon #app{display:none}
 if(top!==self){let ok=false;try{ok=top.location.origin===location.origin}catch{}if(!ok)document.documentElement.hidden=true}
 'use strict';
 if(location.hostname.endsWith('fiveclues.net')&&/\.html$/.test(location.pathname))history.replaceState(null,'',location.pathname.replace(/(^|\/)index\.html$/,'$1').replace(/\.html$/,'')+location.search+location.hash);
-const ROOM=location.hash.match(/^#room-([a-z0-9]{22})-([0-2])(?:-([a-f0-9]{32}))?$/);
+const ROOM=location.hash.match(/^#room-([a-z0-9]{22})-([0-3])(?:-([a-f0-9]{32}))?$/);
 const PLAYER=location.hash.startsWith('#players-')||!!ROOM;
 addEventListener('hashchange',()=>location.reload());
 const $=s=>document.querySelector(s);
@@ -577,7 +577,7 @@ const cimg=(c,u)=>okImg(u??CIMG[c])?`<img class="cimg" src="${u??CIMG[c]}" alt="
 const LITE=MODE==='play';
 let TIMER=60000;const TIMES=[30,60,90,120];
 /* ───── الغرفة: اتصال خفيف (MQTT فوق WebSocket) بين الهوست وجوالات اللاعبين ───── */
-const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt','wss://broker.hivemq.com:8884/mqtt','rt'],RTOK=/^https:\/\//.test(SB)&&SBKEY.length>20;
 const rid=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join('');
 const SIGA={name:'ECDSA',namedCurve:'P-256'},SIGH={name:'ECDSA',hash:'SHA-256'},b64u=u=>{let r='';for(let i=0;i<u.length;i++)r+=String.fromCharCode(u[i]);return btoa(r)},ub64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
 const fpOf=async u=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',u)).slice(0,16),x=>x.toString(16).padStart(2,'0')).join('');
@@ -604,6 +604,25 @@ function MQ(url,o){const te=new TextEncoder,td=new TextDecoder;let ws,buf=new Ui
  open();
  return{pub(t,x,retain){const a=str(t),b=te.encode(x),body=new Uint8Array(a.length+b.length);body.set(a);body.set(b,a.length);return send(0x30|(retain?1:0),body)},
   sub:t=>send(0x82,[0,1,...str(t),0]),close(){dead=true;try{ws.close()}catch{}},get up(){return up}}}
+/* ناقل الغرفة على خدمتنا: قناة Broadcast في Supabase Realtime. الرسائل مشفّرة من الطرفين مثل قبل. */
+function RT(topic,o){let ws,dead=false,up=false,hb,ref=0,jr='',cnt={};const ch='realtime:fc-'+topic.replace(/[^a-z0-9]/gi,''),subs=new Set;
+ const snd=(event,payload,t)=>{if(!ws||ws.readyState!==1)return false;try{ws.send(JSON.stringify({topic:t||ch,event,payload,ref:String(++ref),join_ref:t?null:jr}))}catch{return false}return true};
+ const gone=()=>{if(up){up=false;o.down?.()}};
+ function open(){if(dead)return;try{ws=new WebSocket(SB.replace(/^http/,'ws')+'/realtime/v1/websocket?apikey='+encodeURIComponent(SBKEY)+'&vsn=1.0.0')}catch{setTimeout(open,3000);return}
+  const w=ws;let alive=Date.now();
+  w.onopen=()=>{jr=String(++ref);cnt={};w.send(JSON.stringify({topic:ch,event:'phx_join',payload:{config:{broadcast:{ack:false,self:false},presence:{key:o.pid||''},postgres_changes:[],private:false},access_token:SBKEY},ref:jr,join_ref:jr}));
+   clearInterval(hb);hb=setInterval(()=>{if(Date.now()-alive>70000){try{w.close()}catch{}return}snd('heartbeat',{},'phoenix')},25000)};
+  w.onmessage=e=>{alive=Date.now();let m;try{m=JSON.parse(e.data)}catch{return}if(!m||m.topic!==ch)return;const p=m.payload||{};
+   if(m.event==='phx_reply'&&m.ref===jr){if(p.status==='ok'){up=true;if(o.pid)snd('presence',{type:'presence',event:'track',payload:{}});o.up?.()}else{try{w.close()}catch{}}}
+   else if(m.event==='broadcast'){if(subs.has(p.event)&&typeof p.payload?.x==='string')o.msg?.(p.event,p.payload.x)}
+   else if(m.event==='presence_state'){cnt={};for(const k in p)cnt[k]=(p[k]?.metas||[]).length}
+   else if(m.event==='presence_diff'){for(const k in p.joins||{})cnt[k]=(cnt[k]||0)+(p.joins[k]?.metas||[]).length;for(const k in p.leaves||{}){cnt[k]=(cnt[k]||0)-(p.leaves[k]?.metas||[]).length;if(cnt[k]<=0){delete cnt[k];o.leave?.(k)}}}
+   else if(m.event==='phx_error'||m.event==='phx_close'){try{w.close()}catch{}}};
+  w.onclose=()=>{clearInterval(hb);gone();if(!dead)setTimeout(open,2500)};
+  w.onerror=()=>{try{w.close()}catch{}}}
+ open();
+ return{pub:(t,x)=>snd('broadcast',{type:'broadcast',event:t.slice(-1),payload:{x}}),sub:t=>{subs.add(t.slice(-1))},close(){dead=true;try{ws.close()}catch{}},get up(){return up}}}
+const NET=(b,topic,o)=>BROKERS[b]==='rt'?RT(topic,o):MQ(BROKERS[b],o);
 const ECA={name:'ECDH',namedCurve:'P-256'};
 const ecKey=async(priv,pub)=>crypto.subtle.deriveKey({name:'ECDH',public:await crypto.subtle.importKey('raw',ub64(pub),ECA,false,[])},priv,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
 const kSeal=async(k,x)=>{const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(x))),o=new Uint8Array(12+c.length);o.set(iv);o.set(c,12);return b64u(o)};
@@ -724,7 +743,7 @@ ${s.buzz?`<div class="bzhost"><div>🔔 <b>${esc(s.buzz.name)}</b> ضغط أول
   tail=()=>{const m=mine();if(!joined||!m||!st)return'';let bz='';
    if(st.mode==='q'&&!st.closed&&st.bz&&!(st.solo&&st.judge===me.id)){const lv=st.visible.length-1,pend=bzSent&&bzSent.k===st.qid+':'+lv&&Date.now()-bzSent.t<2500;let t='🔔 أعرفها!',dis=false,cls='';
     if(st.buzz){dis=true;if(st.buzz.id===me.id){t='دورك! قل إجابتك الآن';cls='mine'}else t=esc(st.buzz.name)+' سبقك · بانتظار الحكم'}
-    else if(st.banned.includes(me.id)){dis=true;t=st.pen==='q'?'جوابك خطأ · أنت خارج هذا السؤال':'جوابك خطأ · انتظر التلميح التالي'}
+    else if(st.banned.includes(me.id)){dis=true;t=st.pen==='q'?'جوابك غلط · ترجع مع السؤال اللي بعده':'جوابك غلط · ترجع مع التلميح اللي بعده'}
     else if(!st.solo&&st.out?.[m.team]){dis=true;t='فريقك خارج هذا السؤال'}
     else if(pend){dis=true;t='…'}
     bz=`<div class="buzzbar"><button class="buzzbtn ${cls}" id="buzz" ${dis?'disabled':''}>${t}</button></div>`}
@@ -750,8 +769,9 @@ ${st.solo?'<button class="btn primary big full" style="margin-top:14px" data-joi
   let joinFail=false;const pn=document.createElement('div');pn.id='pnote';pn.hidden=true;document.body.appendChild(pn);
   setInterval(()=>{const t=st&&mq&&!mq.up?'انقطع الاتصال… نحاول من جديد':st&&joined&&Date.now()-last>32000?'الهوست غير متصل الآن… ننتظر رجوعه':'';pn.textContent=t;pn.hidden=!t},2000);
   if(!crypto.subtle)wait('هذا المتصفح لا يدعم الاتصال الآمن بالغرفة. افتح الرابط من متصفح حديث.');
+  else if(BROKERS[+ROOM[2]]==='rt'&&!RTOK)wait('هذا الرابط يحتاج فتحه من موقع اللعبة. اطلب من الهوست رابطًا جديدًا.');
   else box(ROOM[1]).then(async b=>{bx=b;base=b.topic;byeX=await b.seal(JSON.stringify({t:'bye',id:me.id}));
-   mq=MQ(BROKERS[+ROOM[2]],{id:'fcp'+me.id+rid(4),will:[base+'/j',byeX],
+   mq=NET(+ROOM[2],base,{id:'fcp'+me.id+rid(4),pid:me.id,will:[base+'/j',byeX],
     up(){mq.sub(base+'/s');sendJ({t:'hi',id:me.id});if(joined)hello()},
     down(){if(!st&&!kicked)wait('انقطع الاتصال… نحاول من جديد')},
     msg(t,x){rq=rq.then(()=>bx.open(x)).then(p=>p!=null?onState(p):0).catch(()=>{})}})}).catch(()=>wait('تعذّر الاتصال الآمن بالغرفة.'));
@@ -848,7 +868,7 @@ ${SOLO()?'<p class="solohint">كل لاعب يدخل من جواله برابط 
 <div class="row center" style="margin:10px 0 4px"><button type="button" class="btn sm" data-act="room" id="roomHome">${roomLabel()}</button></div>
 <div class="seg" role="radiogroup" aria-label="طول المباراة">${Object.entries(SIZES).map(([k,z])=>`<label><input type="radio" name="size" value="${k}" ${S.size===k?'checked':''}>${z.n}<small>${z.t}</small></label>`).join('')}</div>
 <div class="seghd">⏱ وقت كل سؤال</div><div class="seg seg4" role="radiogroup" aria-label="وقت كل سؤال">${TIMES.map(t=>`<label><input type="radio" name="tsec" value="${t}" ${(TIMES.includes(S.tsec)?S.tsec:60)===t?'checked':''}>${t}<small>ثانية</small></label>`).join('')}</div>
-<div class="seghd">🔔 عقوبة الجواب الخطأ (زر السبق في الغرفة)</div><div class="seg seg2" role="radiogroup" aria-label="عقوبة الجواب الخطأ">${[['hint','سهلة','يُمنع من هذا التلميح فقط'],['q','صعبة','يُمنع من السؤال كله']].map(([k,n,t])=>`<label><input type="radio" name="pen" value="${k}" ${(S.pen==='q'?'q':'hint')===k?'checked':''}>${n}<small>${t}</small></label>`).join('')}</div>
+<div class="seghd">🔔 لو ضغط لاعب «أعرفها» وجاوب غلط؟</div><div class="seg seg2" role="radiogroup" aria-label="عقوبة الجواب الغلط">${[['hint','يفوّت هذا التلميح','يرجع يضغط مع التلميح اللي بعده'],['q','يطلع من السؤال','ما يجاوب لين السؤال اللي بعده']].map(([k,n,t])=>`<label><input type="radio" name="pen" value="${k}" ${(S.pen==='q'?'q':'hint')===k?'checked':''}>${n}<small>${t}</small></label>`).join('')}</div>
 <button class="btn primary big full" type="submit">يلا نلعب ←</button></form></div>`}
 
 function cats(){const n=sz().c,full=S.picked.length===n,list=S.world<0?WORLDS.flatMap(w=>w[2]):WORLDS[S.world][2];
@@ -879,7 +899,7 @@ function bzEnd(){const z=S.buzz;S.buzz=null;if(S.bzRun&&S.pausedMs!=null&&S.view
 function bzIn(p){S.buzz={id:p.id,name:p.name,team:p.team};S.bzRun=S.pausedMs==null;if(S.bzRun)S.pausedMs=timeLeft();sfx('winner');toast('🔔 '+p.name+' ضغط أول');change()}
 function bzJudge(k){const z=S.buzz;if(!z||S.view!=='q'||S.closed)return;
  if(k==='1'){if(SOLO()){closeQ(0,z.name,z.id);return}S.out[z.team]=false;closeQ(z.team,z.name);return}
- bzEnd();if(k==='0'){S.ban=[...(S.ban||[]),{id:z.id,l:S.pen==='q'?-1:S.level}];FX.shake=z.team;sfx('wrong');toast(z.name+(S.pen==='q'?' خرج من هذا السؤال':' ممنوع حتى التلميح التالي'))}else sfx('tap');change()}
+ bzEnd();if(k==='0'){S.ban=[...(S.ban||[]),{id:z.id,l:S.pen==='q'?-1:S.level}];FX.shake=z.team;sfx('wrong');toast(z.name+(S.pen==='q'?' طلع من هذا السؤال':' يرجع مع التلميح اللي بعده'))}else sfx('tap');change()}
 function question(){const q=Q();if(!q){S.view='board';return board()}
  const val=5-S.level;
  const so=SOLO(),jp=S.players.find(x=>x.id===S.judge);
@@ -1076,9 +1096,9 @@ function onJoin(d){if(!d||typeof d.id!=='string'||!/^[a-z0-9]{8}$/.test(d.id)||(
 function connectRoom(){if(!S.room)return;if(!/^[a-z0-9]{22}$/.test(S.room.id||'')||!crypto.subtle){S.room=null;S.players=[];put(STORE,S);return}
  net?.close();net=null;rbx=null;netKey='';netBusy=true;roomT0=Date.now();setTimeout(()=>{if($('#roomDlg').open&&S.room&&!net?.up)openRoom()},15600);const b=S.room.b,fresh=!S.players.length,id=S.room.id;
  ensureSig().then(()=>box(id)).then(bx=>{netBusy=false;if(!S.room||S.room.id!==id)return;rbx=bx;
-  net=MQ(BROKERS[b],{id:'fch'+rid(10),up(){netTry=0;clearTimeout(netT);net.sub(bx.topic+'/j');pubNet(true);paintRoom();if($('#roomDlg').open)openRoom()},down(){paintRoom()},msg:onNet});
-  clearTimeout(netT);netT=setTimeout(()=>{if(net&&!net.up&&fresh&&S.room&&netTry<2){netTry++;S.room.b=(b+1)%BROKERS.length;put(STORE,S);connectRoom()}},7000)}).catch(()=>{netBusy=false})}
-function openRoom(){const d=$('#roomDlg');if(!S.room){if(!crypto.subtle){toast('الغرفة تحتاج اتصالًا آمنًا (https)');return}S.room={id:rid(22),b:0};S.gone=[];put(STORE,S);connectRoom()}else if(!net&&!netBusy)connectRoom();if(!S.room)return;
+  net=NET(b,bx.topic,{id:'fch'+rid(10),leave(k){if(/^[a-z0-9]{8}$/.test(k))onJoin({t:'bye',id:k})},up(){netTry=0;clearTimeout(netT);net.sub(bx.topic+'/j');pubNet(true);paintRoom();if($('#roomDlg').open)openRoom()},down(){paintRoom()},msg:onNet});
+  clearTimeout(netT);netT=setTimeout(()=>{if(net&&!net.up&&fresh&&S.room&&netTry<2){netTry++;S.room.b=(b+1)%3;put(STORE,S);connectRoom()}},7000)}).catch(()=>{netBusy=false})}
+function openRoom(){const d=$('#roomDlg');if(!S.room){if(!crypto.subtle){toast('الغرفة تحتاج اتصالًا آمنًا (https)');return}S.room={id:rid(22),b:RTOK?3:0};S.gone=[];put(STORE,S);connectRoom()}else if(!net&&!netBusy)connectRoom();if(!S.room)return;
  const link=joinLink(),base=joinBase();
  d.innerHTML=`<button class="x" data-close aria-label="إغلاق">✕</button><h2>👥 غرفة اللاعبين</h2>
 ${!base?`<p><b>أول مرة فقط:</b> ارفع ملف <span dir="ltr">play.html</span> على أي استضافة، والصق رابطه هنا. اللاعبون يفتحونه من جوالاتهم.</p><form class="roomlink" id="joinUrlForm"><input type="text" id="joinUrl" placeholder="https://…/play.html" inputmode="url" required><button class="btn sm primary">حفظ</button></form>`
@@ -1096,7 +1116,7 @@ $('#roomDlg').addEventListener('click',e=>{const ox=e.target.closest('[data-out]
  const pl=e.target.closest('[data-pl]');
  if(pl){const p=S.players.find(x=>x.id===pl.dataset.pl);if(p){p.team=1-p.team;sfx('tap');roomChanged()}return}
  const a=e.target.closest('[data-room]')?.dataset.room;if(!a)return;
- if(a==='retry'){S.room.b=(S.room.b+1)%BROKERS.length;put(STORE,S);connectRoom();openRoom();return}
+ if(a==='retry'){S.room.b=(S.room.b+1)%(RTOK?4:3);put(STORE,S);connectRoom();openRoom();return}
  if(a==='copy'){const l=joinLink();(navigator.clipboard?.writeText(l)||Promise.reject()).then(()=>toast('انتسخ الرابط')).catch(()=>{$('#roomLink').select();document.execCommand?.('copy');toast('انتسخ الرابط')})}
  if(a==='share')navigator.share({title:'خمس تلميحات',text:'ادخل غرفة خمس تلميحات',url:joinLink()}).catch(()=>{});
  if(a==='shuffle'&&SOLO()){act('shuffleJ');return}
