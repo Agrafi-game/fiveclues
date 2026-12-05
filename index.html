@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-r6nWuSBXjiKJBW9DeIAKBghjJoWhZMpbBwF4xugp+XM=' https://challenges.cloudflare.com; frame-src 'self' https://challenges.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wetkpzfqgtcljexepgyy.supabase.co; connect-src 'self' https://wetkpzfqgtcljexepgyy.supabase.co wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 wss://broker.hivemq.com:8884; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-O/MxNQvDmnHQMyVprSUbfNnryIO7yVyeGQTsqeRUa8w=' https://challenges.cloudflare.com; frame-src 'self' https://challenges.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wetkpzfqgtcljexepgyy.supabase.co; connect-src 'self' https://wetkpzfqgtcljexepgyy.supabase.co wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 wss://broker.hivemq.com:8884; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>خمس تلميحات</title>
@@ -507,10 +507,9 @@ body.hpon #app{display:none}
         <button data-m="skipj" id="mSkipJ" hidden>بدّل الحكم</button>
         <button data-m="room">غرفة اللاعبين ورابط الدعوة</button>
         <button data-m="new">مباراة جديدة</button>
-        <button data-m="ladder">دليل سلّم التلميحات</button>
         <button data-m="stats">نتائج الاختبار والتصدير</button>
         <button data-m="screen">مساعدة شاشة اللاعبين</button>
-        <small>خمس تلميحات · Beta 2.7</small>
+        <small>خمس تلميحات · Beta 2.8</small>
       </div>
     </details>
   </div>
@@ -518,7 +517,6 @@ body.hpon #app{display:none}
 <main class="wrap" id="app"></main>
 <div id="toast" role="status"></div>
 <dialog id="tour" aria-label="كيف نلعب"></dialog>
-<dialog id="ladderDlg" class="wide" aria-label="سلّم التلميحات"></dialog>
 <dialog id="statsDlg" class="wide" aria-label="نتائج الاختبار"></dialog>
 <dialog id="screenDlg" aria-label="شاشة اللاعبين"></dialog>
 <dialog id="adjDlg" aria-label="تعديل النقاط"></dialog>
@@ -1132,7 +1130,7 @@ async function sbq(path,{method='GET',body}={}){if(sess&&sess.expires_at*1000-Da
  const r=await fetch(SB+path,{method,headers:{apikey:SBKEY,Authorization:'Bearer '+(sess?.access_token||SBKEY),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch{}if(!r.ok)throw new Error(j?.message||t||String(r.status));return j}
 const rpc=(fn,args)=>sbq('/rest/v1/rpc/'+fn,{method:'POST',body:args||{}});
-function paintAcct(){document.querySelectorAll('[data-m=ladder],[data-m=stats]').forEach(x=>x.hidden=ONLINE&&!isAdm);const b=$('#acctBtn');if(!ONLINE){b.hidden=true;return}b.hidden=false;b.textContent=!sess?'👤 دخول':isAdm?'🎟 أدمن':'🎟 '+(credits??'…')}
+function paintAcct(){document.querySelectorAll('[data-m=stats]').forEach(x=>x.hidden=ONLINE&&!isAdm);const b=$('#acctBtn');if(!ONLINE){b.hidden=true;return}b.hidden=false;b.textContent=!sess?'👤 دخول':isAdm?'🎟 أدمن':'🎟 '+(credits??'…')}
 async function loadProfile(){if(!ONLINE)return;if(sess){try{const r=await sbq('/rest/v1/profiles?select=credits,name&user_id=eq.'+sess.user.id);credits=r[0]?.credits??0;isAdm=!!(await rpc('is_admin'))}catch{}try{PAY=!!(await rpc('pay_open'))}catch{PAY=false}if(paidId){const id=paidId;paidId='';try{const c=await rpc('confirm_purchase',{p_id:id});credits=c.credits;if(c.status==='paid'){localStorage.removeItem('fc_pend');toast('تم الدفع · أُضيفت '+c.games+' مباراة لرصيدك')}else if(c.status==='pending')toast('الدفع لم يكتمل بعد. إذا دفعت، حدّث الصفحة بعد دقيقة.');else toast('لم يتم الدفع. ما انخصم منك شيء.')}catch{toast('تعذّر التحقق من الدفع. حدّث الصفحة.')}}else if(localStorage.getItem('fc_pend')){try{const c=await rpc('confirm_pending');if(c.credits!=null)credits=c.credits;if(c.paid)toast('تم الدفع · أُضيف الرصيد لحسابك');if(!c.pending)localStorage.removeItem('fc_pend')}catch{}}}else PAY=false;if(!sess){credits=null;isAdm=false}paintAcct();if($('#acctDlg').open)openAccount()}
 const sar=h=>(h/100).toFixed(h%100?2:0)+' ريال';
 let pendMail='',lastMail='',fgSent='';
@@ -1232,16 +1230,6 @@ $('#tour').addEventListener('click',e=>{const t=e.target.closest('[data-t]')?.da
 $('#tour').addEventListener('close',()=>put(STORE+'-intro',true));
 $('#tourBtn').onclick=()=>{tStep=0;tLevel=0;tour()};
 
-/* ───── دليل السلّم ───── */
-function openLadder(){const d=$('#ladderDlg');
- d.innerHTML=`<button class="x" data-close aria-label="إغلاق">✕</button><h2>سلّم التلميحات</h2><p>كل سؤال مكتوب على خمس درجات ثابتة. كل درجة تضيّق دائرة الإجابات المحتملة، فالصعوبة تأتي من نوع المعلومة لا من غموض الصياغة.</p>
-<div class="rungs">${RUNGS.map((r,i)=>`<div class="rung l${r.pts}"><div class="pt num">${r.pts}</div><div><b>${r.n}</b> <small>· يبقى بعدها: ${r.left} · الهدف: ${TARGETS[i]}% عرفوها</small><div style="font-size:14px;color:var(--mut)">${r.d}</div></div></div>`).join('')}</div>
-<h3 style="margin-top:18px">ماذا نكتب في كل درجة؟</h3>
-<div class="scroll"><table><thead><tr><th>النوع</th>${RUNGS.map(r=>`<th>${r.n} (${r.pts})</th>`).join('')}</tr></thead><tbody>${Object.values(ARCH).map(a=>`<tr><td><b>${a.n}</b></td>${a.f.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-<h3 style="margin-top:18px">قواعد الكتابة</h3>
-<ul class="rules"><li><b>صحيح ومحدد:</b> معلومة حقيقية، لا لغز لغوي ولا عبارة فلسفية.</li><li><b>اختبار «آه صح!»:</b> بعد كشف الإجابة لازم التلميح الأول يبان منطقيًا.</li><li><b>الأسماء تتدرج:</b> الدرجات 5 و4 و3 نقاط بلا أسماء مميِّزة، وبعدها يُسمح برمز ثم باسم البطل أو المكان. اسم الإجابة ممنوع دائمًا.</li><li><b>كل درجة تضيف جديدًا</b> ولا تكرر جانبًا سبق.</li><li><b>قصير:</b> ثماني كلمات كحد أقصى.</li></ul>`;
- d.showModal()}
-
 /* ───── نتائج الاختبار ───── */
 function dl(name,data,type){const u=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 const csv=rows=>'﻿'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""').replace(/^([=+@-])/,"'$1")+'"').join(',')).join('\r\n');
@@ -1265,7 +1253,7 @@ $('#statsDlg').addEventListener('click',e=>{const nd=e.target.closest('[data-nde
  if(x==='notes')dl('five-clues-feedback.csv',csv([['الفئة','الإجابة','رقم التلميح','التلميح','النوع','الملاحظة','التاريخ'],...notes.map(n=>[n.cat,n.answer,n.hint,n.clue,n.type,n.note,n.time])]),'text/csv;charset=utf-8')});
 document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))e.target.closest('dialog').close();
  const m=e.target.closest('[data-m]')?.dataset.m;
- if(m){$('#menu').open=false;if(m==='ladder')openLadder();if(m==='stats')openStats();if(m==='screen')screenHelp();if(m==='new')newMatch(false);if(m==='adj')openAdj();if(m==='room')openRoom();if(m==='skipj')act('skipJudge');
+ if(m){$('#menu').open=false;if(m==='stats')openStats();if(m==='screen')screenHelp();if(m==='new')newMatch(false);if(m==='adj')openAdj();if(m==='room')openRoom();if(m==='skipj')act('skipJudge');
   if(m==='finish'&&confirm('تنهي المباراة الآن وتعرض النتيجة؟')){if(S.view==='q'&&!S.closed){S.played=S.played.filter(x=>x!==S.cur)}Object.assign(S,{cur:null,closed:false,level:0,winner:null,out:[false,false],view:'end'});change()}}
  else if($('#menu').open&&!e.target.closest('#menu'))$('#menu').open=false});
 
