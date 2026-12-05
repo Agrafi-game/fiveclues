@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3+i9MNLUzv3CvQtjFNTwT97JFTcnEIseCZQh2BTXG6U=' https://challenges.cloudflare.com; frame-src 'self' https://challenges.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wetkpzfqgtcljexepgyy.supabase.co; connect-src 'self' https://wetkpzfqgtcljexepgyy.supabase.co wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 wss://broker.hivemq.com:8884; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VBWmi9aflDtBGaGWXFSIisyKPv0FyXWXJGEKH7gTveI=' https://challenges.cloudflare.com; frame-src 'self' https://challenges.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wetkpzfqgtcljexepgyy.supabase.co; connect-src 'self' https://wetkpzfqgtcljexepgyy.supabase.co wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 wss://broker.hivemq.com:8884; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>خمس تلميحات</title>
@@ -510,7 +510,7 @@ body.hpon #app{display:none}
         <button data-m="ladder">دليل سلّم التلميحات</button>
         <button data-m="stats">نتائج الاختبار والتصدير</button>
         <button data-m="screen">مساعدة شاشة اللاعبين</button>
-        <small>خمس تلميحات · Beta 2.5</small>
+        <small>خمس تلميحات · Beta 2.6</small>
       </div>
     </details>
   </div>
@@ -761,7 +761,7 @@ ${st.solo?'<button class="btn primary big full" style="margin-top:14px" data-joi
    if(j){const name=$('#jn').value.trim().slice(0,16);if(!name){$('#jn').focus();return}me.name=name;me.room=ROOM[1];saveMe();joined=true;joinFail=false;const t=+j.dataset.join;hello(t<0?null:t);wait('لحظة… ندخّلك الغرفة');setTimeout(paint,7000);return}
    const jc=e.target.closest('[data-jc]'),sl=e.target.closest('[data-slot]');
    if(sl&&st?.solo&&st.judge===me.id){jCmd('slot',sl.dataset.slot);return}
-   if(jc&&!jc.disabled&&st?.solo&&st.judge===me.id){const a=jc.dataset.jc;if(a==='none'&&!(jArm&&Date.now()-jArm<3000)){jArm=Date.now();jc.textContent='اضغط مرة ثانية لكشف الإجابة';return}jArm=0;jCmd(a,jc.dataset.v);return}
+   if(jc&&!jc.disabled&&st?.solo&&st.judge===me.id){const a=jc.dataset.jc;if(a==='none'&&!(jArm&&Date.now()-jArm<3000)){jArm=Date.now();jc.textContent='اضغط مرة ثانية لكشف الإجابة';return}jArm=0;if(a==='reveal'&&clock){const cur=Math.max(0,clock.ms-(clock.running?performance.now()-got:0)),tot=+clock.tot||TIMER;if(tot-cur<5000||(clock.running&&cur<=5000)){const t0=jc.textContent;jc.textContent=tot-cur<5000?'انتظر لحظة…':'الوقت ينتهي الآن…';setTimeout(()=>{if(jc.isConnected)jc.textContent=t0},1500);return}}jCmd(a,jc.dataset.v);return}
    if(e.target.closest('#buzz')){if(!st||st.buzz||st.mode!=='q'||st.closed)return;const lv=st.visible.length-1;bzSent={k:st.qid+':'+lv,t:Date.now()};sendJ({t:'buzz',id:me.id,q:st.qid,l:lv});lastKey='';paint();setTimeout(()=>{lastKey='';paint()},2600);return}
    if(e.target.closest('#swap')){const m=mine();if(m)hello(1-m.team)}});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&joined&&mq&&mq.up)hello()});
@@ -810,7 +810,7 @@ const turn=()=>((S.first??0)+S.log.length)%2;
 const timeLeft=()=>Math.max(0,S.pausedMs??((S.deadline||0)-Date.now()));
 let lastTick=0;
 const tms=()=>(TIMES.includes(S.tsec)?S.tsec:60)*1000;TIMER=tms();
-const startClock=()=>{TIMER=tms();S.pausedMs=null;S.deadline=Date.now()+TIMER;lastTick=0};
+const startClock=()=>{TIMER=tms();S.pausedMs=null;S.deadline=Date.now()+TIMER;S.revAt=Date.now();lastTick=0};let autoRev=false;
 const norm=q=>q.a.trim().toLowerCase().replace(/[أإآ]/g,'ا').replace(/[ً-ٟـ]/g,'').replace(/\s+/g,' ');
 const rnd=n=>{const a=new Uint32Array(1),lim=2**32-(2**32%n);do{crypto.getRandomValues(a)}while(a[0]>=lim);return a[0]%n};
 function save(){put(STORE,S);put(STORE+'-notes',notes);put(STORE+'-sessions',prior);put(STORE+'-seen',seen);sync()}
@@ -981,7 +981,7 @@ function act(a){switch(a){
  case'begin':{if(rolling||S.first===null||busy)break;if(SOLO()){const on=S.players.filter(x=>x.on!==false);if(on.length<2){toast('الطور الفردي يحتاج لاعبَين على الأقل في الغرفة');openRoom();break}hpFirst();S.ps={};S.judge=S.players.filter(x=>x.on!==false)[0].id}if(ONLINE){beginOnline();break}const b=makeBoard();if(!b){toast('غيّر فئة: الأسئلة ما تكفي');S.view='cats';change();break}S.board=b;S.played=[];S.log=[];S.scores=[0,0];shown=[0,0];S.view='board';sfx('go');change();break}
  case'timer':if(S.view==='q'&&!S.closed&&!S.buzz&&timeLeft()>0){if(S.pausedMs==null)S.pausedMs=timeLeft();else{S.deadline=Date.now()+S.pausedMs;S.pausedMs=null}sfx('tap');save();paintClock(timeLeft(),S.pausedMs==null)}break;
  case'reportImage':{const q=Q();if(q&&S.closed){notes.push({id:q.id,cat:q.cat,answer:q.a,type:'صورة غير مطابقة',imageSource:q.imageSource||'',note:'',time:new Date().toISOString()});if(ONLINE&&sess)sbq('/rest/v1/reports',{method:'POST',body:{qid:q.id,kind:'image'}}).catch(()=>{});toast(ONLINE?'وصلنا بلاغك، شكرًا':'حُفظ بلاغ الصورة');change()}break}
- case'reveal':if(S.buzz){toast('احكم على إجابة '+S.buzz.name+' أولًا');break}if(S.view==='q'&&!S.closed&&S.level<4){S.level++;startClock();FX.flip=S.level;sfx('reveal',S.level);change()}break;
+ case'reveal':if(S.buzz){toast('احكم على إجابة '+S.buzz.name+' أولًا');break}if(S.view==='q'&&!S.closed&&S.level<4){if(!autoRev){if(Date.now()-(S.revAt||0)<5000){toast('انتظر لحظة · التلميح توّه انكشف');sfx('wrong');break}if(S.pausedMs==null&&timeLeft()<=5000){toast('الوقت ينتهي الآن · التلميح التالي ينكشف لحاله');sfx('wrong');break}}S.level++;startClock();FX.flip=S.level;sfx('reveal',S.level);change()}break;
  case'none':{if(noneArm&&Date.now()-noneArm<3000){noneArm=0;closeQ(null)}else{noneArm=Date.now();const b=document.querySelector('[data-act=none]');if(b){b.textContent='اضغط مرة ثانية لكشف الإجابة';b.classList.add('arm')}setTimeout(()=>{if(noneArm&&Date.now()-noneArm>=2900){noneArm=0;if(S.view==='q'&&!S.closed)change()}},3000)}break}case'undo':sfx('tap');undo();break;case'next':next();break;
  case'resume':S.view='board';sfx('go');change();break;
  case'rematch':newMatch(true);break;
@@ -997,7 +997,7 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||document.query
 
 /* ───── التايمر: دقيقة لكل تلميح، وعند الصفر ينكشف التلميح التالي تلقائيًا (وبعد الأخير يُغلق السؤال بلا فائز) ───── */
 setInterval(()=>{if(S.view!=='q'||S.closed)return;const ms=timeLeft();
- if(ms===0){sfx('whistle');if(S.level<4){toast('انتهى الوقت · التلميح التالي');act('reveal')}else{toast('انتهى الوقت · ما أحد جاوب');closeQ(null)}return}
+ if(ms===0){sfx('whistle');if(S.level<4){toast('انتهى الوقت · التلميح التالي');autoRev=true;try{act('reveal')}finally{autoRev=false}}else{toast('انتهى الوقت · ما أحد جاوب');closeQ(null)}return}
  if(S.pausedMs==null){const sec=Math.ceil(ms/1000);if(sec<=5&&sec!==lastTick){lastTick=sec;sfx('tick')}}
  paintClock(ms,S.pausedMs==null)},200);
 /* ───── تعديل النقاط يدويًا ───── */
