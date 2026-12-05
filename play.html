@@ -462,6 +462,19 @@ button.tile:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 0 v
 .panel.live .ctl{border-radius:var(--rk)}
 @media(max-width:820px){.card{border-radius:var(--rk)}.tm{border-radius:var(--rc)}}
 @media(orientation:landscape) and (max-height:480px) and (min-width:600px){.clue{grid-template-columns:46px 1fr;padding:4px 8px;min-height:42px;box-shadow:none}.clue .pt{min-height:30px;font-size:18px}}
+
+/* لوحة الأسئلة: تخطيط واحد للهوست واللاعبين (الفئة بجانب الأزرار) وصورة الفئة أكبر */
+.brow,.player .brow{grid-template-columns:clamp(104px,30%,300px) minmax(0,1fr);gap:14px;align-items:center}
+.brow h3{display:flex;align-items:center;gap:10px;margin:0;line-height:1.25}
+.brow h3 .cimg{flex:none;width:clamp(84px,10vw,128px);height:auto;aspect-ratio:16/10;margin:0;border-radius:8px;vertical-align:baseline}
+.player .brow h3 .cimg{width:clamp(84px,min(11vw,16vh),190px)}
+@media(max-width:820px){
+  .brow,.player .brow{grid-template-columns:clamp(96px,30%,190px) minmax(0,1fr);gap:8px}
+  .brow h3,.player .brow h3{flex-direction:column;gap:4px;text-align:center;font-size:clamp(13px,3.4vw,17px)}
+  .brow h3 .cimg,.player .brow h3 .cimg{width:100%;max-width:170px}
+  .brow .tiles{gap:6px}.brow .tile,.player .brow .tile{min-height:52px;font-size:clamp(18px,5vw,24px)}
+}
+@media(orientation:landscape) and (max-height:480px) and (min-width:600px){.brow h3 .cimg,.player .brow h3 .cimg{width:clamp(64px,13vh,96px)}.brow h3,.player .brow h3{flex-direction:row;text-align:start}}
 </style>
 </head>
 <body>
@@ -484,7 +497,7 @@ button.tile:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 0 v
         <button data-m="ladder">دليل سلّم التلميحات</button>
         <button data-m="stats">نتائج الاختبار والتصدير</button>
         <button data-m="screen">مساعدة شاشة اللاعبين</button>
-        <small>خمس تلميحات · Beta 2.3</small>
+        <small>خمس تلميحات · Beta 2.4</small>
       </div>
     </details>
   </div>
