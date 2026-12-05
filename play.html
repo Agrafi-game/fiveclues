@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-F9enllfjb8tlOne3bC7OcliD4JfMsZkD4jEzBmNprY8=' https://challenges.cloudflare.com; frame-src 'self' https://challenges.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wetkpzfqgtcljexepgyy.supabase.co; connect-src 'self' https://wetkpzfqgtcljexepgyy.supabase.co wss://wetkpzfqgtcljexepgyy.supabase.co wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 wss://broker.hivemq.com:8884; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-l/gNw7nuk3D3A5r4KAiUAUkBOItOTalH26hGeKOqTg8=' https://challenges.cloudflare.com; frame-src 'self' https://challenges.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://wetkpzfqgtcljexepgyy.supabase.co; connect-src 'self' https://wetkpzfqgtcljexepgyy.supabase.co wss://wetkpzfqgtcljexepgyy.supabase.co wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 wss://broker.hivemq.com:8884; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>خمس تلميحات</title>
@@ -868,7 +868,7 @@ ${SOLO()?'<p class="solohint">كل لاعب يدخل من جواله برابط 
 <div class="row center" style="margin:10px 0 4px"><button type="button" class="btn sm" data-act="room" id="roomHome">${roomLabel()}</button></div>
 <div class="seg" role="radiogroup" aria-label="طول المباراة">${Object.entries(SIZES).map(([k,z])=>`<label><input type="radio" name="size" value="${k}" ${S.size===k?'checked':''}>${z.n}<small>${z.t}</small></label>`).join('')}</div>
 <div class="seghd">⏱ وقت كل سؤال</div><div class="seg seg4" role="radiogroup" aria-label="وقت كل سؤال">${TIMES.map(t=>`<label><input type="radio" name="tsec" value="${t}" ${(TIMES.includes(S.tsec)?S.tsec:60)===t?'checked':''}>${t}<small>ثانية</small></label>`).join('')}</div>
-<div class="seghd">🔔 لو ضغط لاعب «أعرفها» وجاوب غلط؟</div><div class="seg seg2" role="radiogroup" aria-label="عقوبة الجواب الغلط">${[['hint','يفوّت هذا التلميح','يرجع يضغط مع التلميح اللي بعده'],['q','يطلع من السؤال','ما يجاوب لين السؤال اللي بعده']].map(([k,n,t])=>`<label><input type="radio" name="pen" value="${k}" ${(S.pen==='q'?'q':'hint')===k?'checked':''}>${n}<small>${t}</small></label>`).join('')}</div>
+<div class="seghd">🔔 لو ضغط لاعب «أعرفها» وجاوب غلط؟</div><div class="seg seg2" role="radiogroup" aria-label="عقوبة الجواب الغلط">${[['hint','سهلة','يرجع يضغط مع التلميح اللي بعده'],['q','صعبة','ما يجاوب لين السؤال اللي بعده']].map(([k,n,t])=>`<label><input type="radio" name="pen" value="${k}" ${(S.pen==='q'?'q':'hint')===k?'checked':''}>${n}<small>${t}</small></label>`).join('')}</div>
 <button class="btn primary big full" type="submit">يلا نلعب ←</button></form></div>`}
 
 function cats(){const n=sz().c,full=S.picked.length===n,list=S.world<0?WORLDS.flatMap(w=>w[2]):WORLDS[S.world][2];
