@@ -15,17 +15,16 @@
 <meta name="description" content="خمس تلميحات: لعبة جماعية للجمعات. خمس تلميحات من الأصعب للأسهل، وكل ما جاوبت بدري أخذت نقاط أكثر. العبوها فريقين أو كل واحد لحاله من الجوال.">
 <meta property="og:title" content="خمس تلميحات">
 <meta property="og:description" content="لعبة جماعية للجمعات: خمس تلميحات من الأصعب للأسهل، وكل ما جاوبت بدري أخذت نقاط أكثر.">
-<meta property="og:image" content="https://fiveclues.net/icon-512.png">
+<meta property="og:image" content="https://fiveclues.net/og.png">
 <link rel="canonical" href="https://fiveclues.net/">
 <meta property="og:url" content="https://fiveclues.net/">
 <meta property="og:type" content="website">
+<meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* ───────── هوية اللعب ─────────
-   بنفسجي كهربائي كخلفية، ورق أبيض بحدود حبرية سميكة وظل صلب،
-   وخمسة ألوان للسلّم من الساخن (5 نقاط) إلى البارد (نقطة). */
+
 :root{
   --purple:#7236f6;--bg1:#7236f6;--bg2:#5a24d6;--ink:#211538;--paper:#fff;--cream:#f7f5fc;
   --sun:#fdd341;--a:#19b5ff;--b:#ff4d7d;--ok:#2dd78a;
@@ -57,7 +56,7 @@ kbd{font:700 11px/1 ui-monospace,Consolas,monospace;border:2px solid currentColo
 @media(hover:none){kbd{display:none}}
 :focus-visible{outline:4px solid #fff;outline-offset:3px}
 
-/* أزرار مجسّمة تُضغط */
+
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;background:var(--paper);color:var(--ink);border:var(--bw) solid var(--ink);border-radius:16px;padding:10px 20px;font-weight:800;font-size:17px;min-height:50px;box-shadow:0 5px 0 var(--ink);transition:transform .08s,box-shadow .08s,filter .15s;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .btn:hover:not(:disabled){filter:brightness(1.06);transform:translateY(-2px);box-shadow:0 7px 0 var(--ink)}
 .btn:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
@@ -70,7 +69,7 @@ kbd{font:700 11px/1 ui-monospace,Consolas,monospace;border:2px solid currentColo
 .link:hover{color:#fff}
 input[type=text],input[type=password],select,textarea{background:#fff;color:var(--ink);border:var(--bw) solid var(--ink);border-radius:12px;padding:10px 12px;width:100%;font-weight:700}
 
-/* الهيكل */
+
 .top{max-width:1160px;margin:auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;text-shadow:0 3px 0 var(--ink)}
 .logo{display:flex;align-items:flex-end;gap:3px;height:34px}
@@ -91,7 +90,7 @@ input[type=text],input[type=password],select,textarea{background:#fff;color:var(
 @keyframes rise{from{opacity:0;transform:translateY(34px) scale(.96)}}
 @keyframes popIn{from{opacity:0;transform:scale(.7)}}
 
-/* الرئيسية */
+
 .home{max-width:560px;margin:auto}
 .hero{text-align:center;padding:10px 0 26px}
 .bars{display:inline-flex;align-items:flex-end;gap:9px;height:104px;margin-bottom:12px}
@@ -111,7 +110,7 @@ input[type=text],input[type=password],select,textarea{background:#fff;color:var(
 .seg input{position:absolute;opacity:0}.seg label:has(input:checked){background:var(--sun);transform:translateY(-3px) rotate(-1.5deg);box-shadow:0 5px 0 var(--ink)}
 .seg label:has(input:focus-visible){outline:4px solid var(--bg1)}
 
-/* الفئات */
+
 .pagehead{display:flex;align-items:center;gap:12px;margin-bottom:14px}.pagehead h2{text-shadow:0 3px 0 var(--ink)}
 .chips{display:flex;gap:8px;overflow:auto;padding:4px 2px 12px;scrollbar-width:none}
 .chip{white-space:nowrap;cursor:pointer;border:var(--bw) solid var(--ink);background:#ffffff26;color:#fff;border-radius:99px;padding:6px 14px;font-weight:700;transition:.15s}
@@ -129,7 +128,7 @@ input[type=text],input[type=password],select,textarea{background:#fff;color:var(
 .dock>div{pointer-events:auto;max-width:720px;margin:auto;padding:10px 12px;display:flex;gap:10px;align-items:center;background:#fff;border:var(--bw) solid var(--ink);border-radius:24px;box-shadow:0 7px 0 var(--ink);width:calc(100% - 24px)}
 .pips{display:flex;gap:6px;flex:1}.pips i{width:26px;height:26px;border-radius:50%;border:var(--bw) solid var(--ink);background:#eee;transition:.2s var(--pop)}.pips i.on{background:var(--ok);transform:scale(1.12)}
 
-/* شريط النتيجة */
+
 .score{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;margin-bottom:18px;align-items:center}
 .tm{border:var(--bw) solid var(--ink);border-radius:22px;padding:8px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;box-shadow:0 6px 0 var(--ink);color:var(--ink);transition:transform .2s var(--pop),opacity .2s}
 .tm.a{background:var(--a)}.tm.b{background:var(--b);color:var(--ink);flex-direction:row-reverse}
@@ -146,7 +145,7 @@ input[type=text],input[type=password],select,textarea{background:#fff;color:var(
 .pot.bump{animation:potb .55s var(--pop)}@keyframes potb{35%{transform:scale(1.35) rotate(10deg)}}
 .l5{--c:var(--l5)}.l4{--c:var(--l4)}.l3{--c:var(--l3)}.l2{--c:var(--l2)}.l1{--c:var(--l1)}.lx{--c:var(--lx)}
 
-/* التايمر حول دائرة النقاط */
+
 .potwrap{position:relative;border:0;padding:9px;border-radius:50%;display:grid;cursor:default;background:conic-gradient(#fff calc(var(--t,1)*360deg),#ffffff3d 0);transition:transform .15s var(--pop)}
 button.potwrap{cursor:pointer}button.potwrap:hover{transform:scale(1.05)}
 .potwrap .pot{box-shadow:none}
@@ -155,7 +154,7 @@ button.potwrap{cursor:pointer}button.potwrap:hover{transform:scale(1.05)}
 .potwrap.warn .secs,.potwrap.over .secs{background:var(--l5)}
 .potwrap.over{background:#ffffff3d;animation:shake .5s}
 .score:has(.potwrap){margin-bottom:30px}
-/* صورة الإجابة والملخّص */
+
 .result.pic{display:flex;align-items:center;justify-content:center;gap:16px;text-align:start}
 .apic{width:clamp(84px,9vw,124px);aspect-ratio:1;object-fit:contain;flex:none;border-radius:16px;border:var(--bw) solid var(--ink);background:#fff}
 .credit{font-size:12.5px;color:var(--soft);text-align:center}.credit a{color:#fff;display:inline-block;padding:8px 6px;font-weight:700;text-decoration:underline}
@@ -168,7 +167,7 @@ button.potwrap{cursor:pointer}button.potwrap:hover{transform:scale(1.05)}
 .adj{display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:center;margin:12px 0;font-weight:800;font-size:18px}
 .adj .n{font-size:30px;min-width:54px;text-align:center}
 
-/* اللوحة */
+
 .turnline{text-align:center;font-size:clamp(20px,3vw,30px);font-weight:800;margin:4px 0 16px;text-shadow:0 3px 0 var(--ink)}
 .turnline span{display:inline-block;padding:0 14px;border-radius:14px;border:var(--bw) solid var(--ink);color:var(--ink);text-shadow:none}.turnline .a{background:var(--a)}.turnline .b{background:var(--b);color:var(--ink)}
 .brow{display:grid;grid-template-columns:minmax(120px,210px) 1fr;gap:14px;align-items:center;padding:8px 0}
@@ -180,7 +179,7 @@ button.tile:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 v
 .tile.used{background:#ece8f7;color:#a79fc4;box-shadow:none;cursor:default;font-size:16px;border-color:#c9c1e6;transform:none}
 .tile.wa{background:var(--a);color:var(--ink);border-color:var(--ink)}.tile.wb{background:var(--b);color:var(--ink);border-color:var(--ink)}
 
-/* النرد */
+
 .draw{text-align:center;max-width:680px;margin:6px auto}.draw h1{text-shadow:0 5px 0 var(--ink)}
 .dice2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:26px 0}
 .die{border:var(--bw) solid var(--ink);border-radius:26px;padding:16px 10px 22px;box-shadow:0 8px 0 var(--ink);color:var(--ink);transition:transform .3s var(--pop)}
@@ -198,7 +197,7 @@ button.tile:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 v
 .dshadow{position:absolute;bottom:6px;width:var(--s);height:16px;border-radius:50%;background:#0004;filter:blur(4px)}
 .starts{font-size:clamp(22px,3.4vw,34px);font-weight:800;text-shadow:0 3px 0 var(--ink);margin-bottom:16px;animation:popIn .45s var(--pop)}
 
-/* بطاقات التلميحات */
+
 .ladder{display:grid;gap:12px;perspective:1100px}
 .clue{display:grid;grid-template-columns:74px 1fr;border:var(--bw) solid var(--ink);border-radius:20px;background:#fff;color:var(--ink);box-shadow:0 5px 0 var(--ink);overflow:hidden;min-height:70px;transform-origin:50% 0;transition:transform .25s var(--pop),opacity .25s}
 .clue .pt{background:var(--c);display:grid;place-items:center;font-size:32px;font-weight:800;border-inline-end:var(--bw) solid var(--ink)}
@@ -214,7 +213,7 @@ button.tile:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 v
 .clue.flip{animation:flip .65s var(--pop) both}
 @keyframes flip{0%{transform:rotateX(-95deg) scale(.9);opacity:0}60%{opacity:1}100%{transform:rotateX(0) scale(1.025)}}
 
-/* لوحة المقدّم */
+
 .qgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,1fr);gap:20px;align-items:start}
 .qcat{display:inline-block;font-weight:800;font-size:18px;background:var(--ink);color:#fff;border-radius:99px;padding:4px 18px;margin-bottom:12px}
 .panel{position:sticky;top:12px;display:grid;gap:14px}
@@ -238,13 +237,13 @@ button.tile:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 v
 details.note summary{cursor:pointer;color:var(--soft);font-weight:700;font-size:13px;text-align:center;list-style:none}
 details.note form{display:grid;gap:8px;margin-top:8px}
 
-/* النهاية */
+
 .end{text-align:center;max-width:600px;margin:10px auto}
 .trophy{font-size:96px;line-height:1;animation:trophy 1.6s var(--pop) infinite}
 @keyframes trophy{0%,60%,100%{transform:translateY(0) rotate(0)}20%{transform:translateY(-22px) rotate(-8deg)}40%{transform:translateY(0) rotate(6deg)}}
 .end h1{text-shadow:0 5px 0 var(--ink);margin:6px 0 18px}
 
-/* النوافذ */
+
 dialog{background:#fff;color:var(--ink);border:var(--bw) solid var(--ink);border-radius:28px;padding:26px;width:min(600px,94vw);max-height:calc(90vh/var(--z,1));overflow:auto;box-shadow:0 10px 0 var(--ink)}
 dialog[open]{animation:popIn .35s var(--pop)}
 dialog.wide{width:min(900px,96vw)}
@@ -276,7 +275,7 @@ th,td{border-bottom:2px solid #e7e1f7;padding:9px 8px;vertical-align:top}th{colo
 #toast{position:fixed;bottom:96px;inset-inline:16px;max-width:400px;margin:auto;z-index:20;background:var(--ink);color:#fff;border:3px solid #fff;border-radius:99px;padding:10px 18px;text-align:center;font-weight:800;display:none;animation:popIn .3s var(--pop)}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
 
-/* شاشة اللاعبين */
+
 .roster{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .roster:empty{display:none}
 .roster .col{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-content:flex-start;min-height:30px}
@@ -399,9 +398,7 @@ body.player .wrap{max-width:1500px;padding:clamp(12px,2.2vw,36px)}
 @media(max-width:460px){.catgrid{grid-template-columns:repeat(2,1fr)}.tiles{gap:6px}.tile{min-height:50px}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 
-/* ───────── نظام التصميم (دليل الهوية في Figma) ─────────
-   بنفسجي الهوية مسطّح، حد ٢ بكسل، نصف قطر ١٢ للتحكم و١٦ للبطاقات،
-   Baloo Bhaijaan 2 للعناوين والأرقام وIBM Plex Sans Arabic للنصوص والأزرار. */
+
 body{background:var(--purple);font-weight:400}
 body::before,.blob{display:none}
 h1,h2,h3,.brand,.turnline,.starts,.pbig,.tm .sc,.pot b,.clue .pt,.clue .tx,.tile,.dval,.vs,.qcat,.who,.result h2,.secret h2,.rung .pt,.stat b,.credbox b,.who3 b,.lb li,.buzzbtn,.buzzline,.cat,.adj .n,.die h3,.secs{font-family:var(--head)}
@@ -409,7 +406,7 @@ h1{font-weight:800}h2{font-weight:700}h3{font-weight:700}
 .hero h1,.pagehead h2,.draw h1,.end h1,.turnline,.starts,.brand,.pbig{text-shadow:none}
 .hero h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .hero p{color:#fff;font-family:var(--head);font-weight:600;font-size:22px}
-/* الأزرار */
+
 .btn{font-family:var(--font);font-weight:600;border-radius:var(--rc);box-shadow:0 4px 0 var(--ink);padding:10px 16px}
 .btn:hover:not(:disabled){filter:none;transform:none;box-shadow:0 6px 0 var(--ink)}
 .btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
@@ -419,13 +416,13 @@ h1{font-weight:800}h2{font-weight:700}h3{font-weight:700}
 .link{font-weight:600;color:#fff}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 input[type=text],input[type=password],select,textarea{border-radius:var(--rc);font-weight:500}
-/* الشعار الرسمي */
+
 .logo{display:block;flex:none;width:52px;height:45px;background:var(--logo) center/contain no-repeat}
 .logo i{display:none}
 .brand{font-size:20px;font-weight:700}
 .bars{display:block;width:min(240px,62vw);height:auto;aspect-ratio:259.5/222.6;margin:0 auto 6px;background:var(--logo) center/contain no-repeat}
 .bars span{display:none}
-/* البطاقات: حد رفيع بلا ظل صلب */
+
 .card{border:0;border-radius:var(--rk);box-shadow:none}
 .menu .pop,.dock>div{border-radius:var(--rk);box-shadow:0 4px 0 var(--ink)}
 dialog{border-radius:var(--rk);box-shadow:0 6px 0 var(--ink)}
@@ -435,24 +432,24 @@ dialog{border-radius:var(--rk);box-shadow:0 6px 0 var(--ink)}
 .seg label{border-radius:var(--rc);font-weight:600}
 .seg label:has(input:checked){transform:none;box-shadow:0 4px 0 var(--ink)}
 .tin input{border-radius:var(--rc)}
-/* الفلاتر: نشط واحد أبيض، والباقي بنفسجي بحد داكن */
+
 .chips .chip,[data-world].chip{border-radius:var(--rc);border-width:var(--bw);background:var(--purple);color:#fff;font-weight:600;box-shadow:none}
 .chips .chip.on,[data-world].chip.on{background:#fff;color:var(--ink);box-shadow:none}
-/* بطاقة الفئة */
+
 .cat{border-radius:var(--rc);box-shadow:none;font-weight:700}
 .cat:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 4px 0 var(--ink)}
 .cat.on{background:#fff;border-color:var(--sun);box-shadow:0 0 0 3px var(--sun),0 0 0 5px var(--ink)}
 .cat .cimg{border-radius:8px}
-/* بطاقتا الفريقين */
+
 .tm{border-radius:var(--rc);box-shadow:none}
 .tm .nm{font-family:var(--font);font-weight:500}
 .tm .sc{text-shadow:none}
 .pot{box-shadow:none}
-/* اللوحة */
+
 .tile{border-radius:var(--rc);box-shadow:0 4px 0 var(--ink)}
 button.tile:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 0 var(--ink)}
 .turnline span{border-radius:var(--rc)}
-/* بطاقات التلميحات: شارة النقاط ظاهرة دائمًا، والمخفي بعلامة استفهام على أشرطة مائلة */
+
 .clue{grid-template-columns:64px 1fr;gap:12px;align-items:center;padding:10px 12px;border-radius:var(--rc);box-shadow:none;min-height:64px}
 .clue .pt{align-self:stretch;min-height:42px;border:0;border-radius:8px;font-size:24px;font-weight:600}
 .clue .tx{padding:0 4px;text-align:center;font-weight:600}
@@ -464,7 +461,7 @@ button.tile:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 0 v
 .tart .clue{grid-template-columns:48px 1fr;padding:6px 8px;border-radius:var(--rc)}.tart .clue .tx{padding:0 4px}
 .player .clue{grid-template-columns:clamp(60px,min(8vw,11vh),120px) 1fr;padding:clamp(8px,1.2vh,14px);border-radius:var(--rk)}
 .player .clue .pt{border-radius:clamp(8px,1.2vh,14px)}
-/* اللاعبون وزر السبق */
+
 .roster .chip,.lobby .chip{border-radius:var(--rc);font-family:var(--font);font-weight:600;box-shadow:none}
 .chip.b,.chipx:hover{color:var(--ink)}
 .lb li{border-radius:var(--rc)}
@@ -476,7 +473,7 @@ button.tile:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 0 v
 @media(max-width:820px){.card{border-radius:var(--rk)}.tm{border-radius:var(--rc)}}
 @media(orientation:landscape) and (max-height:480px) and (min-width:600px){.clue{grid-template-columns:46px 1fr;padding:4px 8px;min-height:42px;box-shadow:none}.clue .pt{min-height:30px;font-size:18px}}
 
-/* لوحة الأسئلة: تخطيط واحد للمقدّم واللاعبين (الفئة بجانب الأزرار) وصورة الفئة أكبر */
+
 .brow,.player .brow{grid-template-columns:clamp(104px,30%,300px) minmax(0,1fr);gap:14px;align-items:center}
 .brow h3{display:flex;align-items:center;gap:10px;margin:0;line-height:1.25}
 .brow h3 .cimg{flex:none;width:clamp(84px,10vw,128px);height:auto;aspect-ratio:16/10;margin:0;border-radius:8px;vertical-align:baseline}
@@ -489,7 +486,7 @@ button.tile:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 0 v
 }
 @media(orientation:landscape) and (max-height:480px) and (min-width:600px){.brow h3 .cimg,.player .brow h3 .cimg{width:clamp(64px,13vh,96px)}.brow h3,.player .brow h3{flex-direction:row;text-align:start}}
 
-/* المقدّم لاعب في الطور الفردي: شاشة اللاعب نفسها داخل صفحة المقدّم */
+
 #hpf{display:none;border:0}
 body.hpon #hpf{display:block;position:fixed;inset-inline:0;bottom:0;top:var(--hpt,60px);width:100%;height:calc(100dvh/var(--z,1) - var(--hpt,60px));z-index:5;background:var(--purple)}
 body.hpon #app{display:none}
@@ -501,7 +498,7 @@ body.hpon #app{display:none}
 .hpbox .link{color:var(--purple);padding-inline:0}
 .emb .phead{display:none}
 
-/* ───── صفحة الهوم ───── */
+
 .brand[data-home]{cursor:pointer;background:none;border:0;color:inherit;padding:0;font-family:inherit;text-decoration:none}
 .brand[data-home]:hover .logo{transform:scale(1.07) rotate(-3deg)}.brand .logo{transition:transform .15s var(--pop)}
 .land{max-width:1040px;margin:auto;display:grid;gap:clamp(44px,7vw,84px);padding-bottom:20px}
@@ -569,7 +566,7 @@ body.landing #screenBtn,body.landing #roomChip,body.landing #menu,body.landing #
 @media(max-width:420px){.lsteps{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.lart .biglogo,.mphone .bz{animation:none}}
 
-/* Beta 3.1: زجاج داكن يفصل البطاقات عن الخلفية */
+
 .ldemo,.lfact,.lend{background:linear-gradient(160deg,#2a1466b8,#1c0d4ab0);border:1.5px solid #ffffff38;box-shadow:inset 0 1px 0 #ffffff40,0 18px 40px -18px #12063a;-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5)}
 .lfact p,.ldemo .say p{color:#efe8ff}
 .lfact b{width:52px;height:52px;display:grid;place-items:center;border-radius:14px;background:#ffffff1f;border:1.5px solid #ffffff33;font-size:26px}
@@ -586,7 +583,7 @@ body.landing #screenBtn,body.landing #roomChip,body.landing #menu,body.landing #
 @media(max-width:700px){.lpoints{justify-items:center}.lpoints li{justify-content:flex-start;width:min(100%,330px)}}
 @media(max-width:380px){.lworlds{grid-template-columns:1fr}}
 
-/* ───── Beta 3.3: حركة صفحة الهوم ───── */
+
 @property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
 #lbg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;display:none}
 body.landing #lbg{display:block}
@@ -600,7 +597,7 @@ html:has(body.landing){overflow-x:clip}
 .btn.shine{position:relative;overflow:hidden}
 .btn.shine::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 36%,#ffffffc4 50%,transparent 64%);transform:translateX(130%);animation:lshine 3.4s ease-in-out infinite;pointer-events:none}
 @keyframes lshine{0%,55%{transform:translateX(130%)}100%{transform:translateX(-130%)}}
-/* العنوان */
+
 .land h1 .w{display:inline-block}
 .land h1 em .w{background:linear-gradient(100deg,var(--sun) 38%,#fff8d6 50%,var(--sun) 62%) 0 0/260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:lshim 4s linear infinite}
 @keyframes lshim{from{background-position:130% 0}to{background-position:-130% 0}}
@@ -609,7 +606,7 @@ html:has(body.landing){overflow-x:clip}
 @keyframes lword{from{opacity:0;transform:translateY(46px) rotate(7deg) scale(.8)}}
 .land.fresh .up{animation:lup .7s var(--pop) backwards;animation-delay:calc(.1s + var(--i)*110ms)}
 @keyframes lup{from{opacity:0;transform:translateY(26px)}}
-/* الشعار والبطاقات الطايرة */
+
 .lart{min-height:clamp(270px,32vw,360px);place-content:center;isolation:isolate}
 .lart .rays{position:absolute;inset:-18%;border-radius:50%;background:repeating-conic-gradient(#ffffff1c 0 7deg,#ffffff00 7deg 20deg);-webkit-mask:radial-gradient(circle,#000 22%,transparent 66%);mask:radial-gradient(circle,#000 22%,transparent 66%);animation:lrot 46s linear infinite;z-index:-2}
 @keyframes lrot{to{transform:rotate(360deg)}}
@@ -633,7 +630,7 @@ html:has(body.landing){overflow-x:clip}
 .lart .sp{position:absolute;font-style:normal;color:var(--sun);font-size:22px;z-index:3;animation:ltwk 2.4s ease-in-out infinite;text-shadow:0 0 12px #fdd341}
 .lart .s1{top:14%;left:22%}.lart .s2{top:30%;right:10%;font-size:15px;animation-delay:-.8s;color:#fff}.lart .s3{bottom:16%;left:14%;font-size:17px;animation-delay:-1.5s;color:#fff}.lart .s4{bottom:26%;right:26%;animation-delay:-2s}
 @keyframes ltwk{0%,100%{transform:scale(.3) rotate(0);opacity:.2}50%{transform:scale(1.15) rotate(40deg);opacity:1}}
-/* شريط الفئات المتحرك */
+
 .lmqs{margin-inline:calc(50% - 50vw);display:grid;gap:12px;overflow:hidden;padding:6px 0;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);transform:rotate(-1.4deg)}
 .lmq{direction:ltr;display:flex}
 .lmq .trk{display:flex;gap:12px;width:max-content;padding-inline-end:12px;animation:lmq 90s linear infinite;will-change:transform}
@@ -642,14 +639,14 @@ html:has(body.landing){overflow-x:clip}
 @keyframes lmq{to{transform:translateX(-50%)}}
 .lmq span{direction:rtl;display:flex;align-items:center;gap:8px;background:#fff;color:var(--ink);border-radius:14px;padding:5px;padding-inline-end:14px;font:700 14px/1.2 var(--head);white-space:nowrap;box-shadow:0 4px 0 #1c0d4a66}
 .lmq span img{width:58px;height:38px;object-fit:cover;border-radius:10px}.lmq span>b{width:58px;height:38px;display:grid;place-items:center;border-radius:10px;background:var(--cream);font-size:20px}
-/* ظهور الأقسام */
+
 .land.fresh .rv{opacity:0}
 .land.fresh .rv.in{opacity:1;animation:lrv .8s var(--pop) backwards;animation-delay:calc(var(--i,0)*95ms)}
 @keyframes lrv{from{opacity:0;transform:translateY(44px) scale(.93)}}
 .land h2::after{content:"";display:block;width:132px;height:8px;border-radius:99px;margin:12px auto 0;background:linear-gradient(90deg,var(--l5) 0 20%,var(--l4) 20% 40%,var(--l3) 40% 60%,var(--l2) 60% 80%,var(--l1) 80%);box-shadow:0 3px 0 #1c0d4a66}
 .land.fresh .rv.in h2::after,.land.fresh .rv.in>h2::after{animation:lbar .9s var(--pop) backwards .25s}
 @keyframes lbar{from{transform:scaleX(0)}}
-/* التجربة */
+
 .ldemo{position:relative;overflow:hidden}
 .ldemo::before{content:"؟";position:absolute;inset-inline-start:-10px;bottom:-70px;font:800 260px/1 var(--head);color:#ffffff0d;transform:rotate(-14deg);pointer-events:none}
 .ldemo .clue.hid{animation:lwob 3.2s ease-in-out infinite;animation-delay:calc(var(--n,0)*-.5s)}
@@ -659,7 +656,7 @@ html:has(body.landing){overflow-x:clip}
 .lnow b{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;border:var(--bw) solid var(--ink);color:var(--ink);font:800 20px/1 var(--head);animation:lpop .5s var(--pop)}
 @keyframes lpop{from{transform:scale(0) rotate(-30deg)}}
 .ldemo .ans{animation:lpop .6s var(--pop)}
-/* الخطوات */
+
 .lstep{transition:transform .25s var(--pop),box-shadow .25s}
 .lstep:hover{transform:translateY(-8px) rotate(-1deg);box-shadow:0 16px 0 -6px #1c0d4a73}
 .lstep::before{transition:transform .3s var(--pop)}.lstep:hover::before{transform:scale(1.2) rotate(-12deg)}
@@ -681,7 +678,7 @@ html:has(body.landing){overflow-x:clip}
 .bzw{position:relative}.bzw .bz{position:relative}
 .bzw i{position:absolute;inset:0;border-radius:10px;border:2px solid var(--sun);animation:lring 1.6s ease-out infinite}.bzw i+i{animation-delay:.8s}
 @keyframes lring{from{transform:scale(1);opacity:.9}to{transform:scale(1.5,2.1);opacity:0}}
-/* الطورين */
+
 .lmodes>div{display:grid;perspective:1000px}
 .tilt{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out;transform-style:preserve-3d}
 .lmode{position:relative;overflow:hidden;box-shadow:0 10px 0 #1c0d4a59}
@@ -694,7 +691,7 @@ html:has(body.landing){overflow-x:clip}
 @keyframes ldeco{from{transform:translateY(8px) rotate(-10deg)}to{transform:translateY(-10px) rotate(8deg)}}
 .land.fresh .rv.in .lmode li{animation:lup .5s var(--pop) backwards;animation-delay:calc(.35s + var(--i,0)*95ms)}
 .land.fresh .rv.in .lmode li:nth-child(2){animation-delay:.47s}.land.fresh .rv.in .lmode li:nth-child(3){animation-delay:.59s}.land.fresh .rv.in .lmode li:nth-child(4){animation-delay:.71s}
-/* الفئات والتفاصيل */
+
 .lworld{transition:transform .25s var(--pop),box-shadow .25s}.lworld:hover{transform:translateY(-6px);box-shadow:0 14px 0 -6px #1c0d4a73}
 .lworld .c img,.lworld .c b{transition:transform .25s var(--pop)}.lworld .c:hover img,.lworld .c:hover b{transform:scale(1.08) rotate(-2deg)}
 .lfact{position:relative;overflow:hidden;transition:transform .25s var(--pop),border-color .25s}
@@ -706,7 +703,7 @@ html:has(body.landing){overflow-x:clip}
 .lfaq details{transition:transform .2s var(--pop)}.lfaq details:hover{transform:translateX(-4px)}
 .lfaq details[open] p{animation:lup .35s ease backwards}
 .lfaq summary::after{transition:transform .25s var(--pop)}.lfaq details[open] summary::after{transform:rotate(180deg)}
-/* النهاية */
+
 .lend{position:relative;border:0}
 .lend::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:3px;background:conic-gradient(from var(--ang),var(--l5),var(--l4),var(--l3),var(--l2),var(--l1),var(--lx),var(--l5));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:lspin 6s linear infinite;pointer-events:none}
 @keyframes lspin{to{--ang:360deg}}
@@ -719,21 +716,21 @@ html:has(body.landing){overflow-x:clip}
   .lend .fcard.e2{display:none}.lmode .deco{font-size:80px}
 }
 
-/* ───── Beta 3.4: نمط حركة واحد لكل الصفحات ───── */
+
 .lstep::before{z-index:3}
 .lmqs{transform:none}
 #lbg{display:block}
 body:not(.landing) #lbg{opacity:.55}body:not(.landing) #lspot,.emb #lbg{display:none}
-/* لمعة الأزرار الرئيسية */
+
 .btn.primary.big{position:relative;overflow:hidden}
 .btn.primary.big::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 36%,#ffffffc4 50%,transparent 64%);transform:translateX(130%);animation:lshine 3.4s ease-in-out infinite;pointer-events:none}
 .btn.primary.big:disabled::after{display:none}
-/* النوافذ */
+
 dialog[open]{animation:ldlg .4s var(--pop)}
 @keyframes ldlg{from{opacity:0;transform:translateY(30px) scale(.9)}}
 dialog[open]::backdrop{animation:lfade .25s ease}
 @keyframes lfade{from{opacity:0}}
-/* صفحة الإعداد */
+
 .home .hero{position:relative;isolation:isolate}
 .home .hero::before{content:"";position:absolute;z-index:-1;top:-6%;left:50%;width:min(340px,80vw);aspect-ratio:1;margin-inline-start:0;translate:-50% 0;border-radius:50%;background:radial-gradient(circle,#fdd3418c,#ff4d7d55 42%,#19b5ff00 70%);filter:blur(26px);animation:lhalo 3.6s ease-in-out infinite alternate}
 .home .hero::after{content:"";position:absolute;z-index:-2;top:-22%;left:50%;width:min(460px,110vw);aspect-ratio:1;translate:-50% 0;border-radius:50%;background:repeating-conic-gradient(#ffffff1c 0 7deg,#ffffff00 7deg 20deg);-webkit-mask:radial-gradient(circle,#000 22%,transparent 66%);mask:radial-gradient(circle,#000 22%,transparent 66%);animation:lrot 46s linear infinite}
@@ -742,17 +739,17 @@ dialog[open]::backdrop{animation:lfade .25s ease}
 .enter .home .card>*{animation:lup .55s var(--pop) backwards .25s}
 .enter .home .card>*:nth-child(2){animation-delay:0.32s}.enter .home .card>*:nth-child(3){animation-delay:0.39s}.enter .home .card>*:nth-child(4){animation-delay:0.46s}.enter .home .card>*:nth-child(5){animation-delay:0.53s}.enter .home .card>*:nth-child(6){animation-delay:0.60s}.enter .home .card>*:nth-child(7){animation-delay:0.67s}.enter .home .card>*:nth-child(8){animation-delay:0.74s}.enter .home .card>*:nth-child(9){animation-delay:0.81s}
 .seg label{transition:transform .18s var(--pop)}.seg label:hover{transform:translateY(-3px)}
-/* عناوين الصفحات */
+
 .pagehead h2::after,.draw h1::after{content:"";display:block;width:96px;height:7px;border-radius:99px;margin-top:8px;background:linear-gradient(90deg,var(--l5) 0 20%,var(--l4) 20% 40%,var(--l3) 40% 60%,var(--l2) 60% 80%,var(--l1) 80%);box-shadow:0 3px 0 #1c0d4a66}
 .draw h1::after{margin-inline:auto}
 .enter .pagehead h2::after,.enter .draw h1::after{animation:lbar .9s var(--pop) backwards .3s}
-/* اختيار الفئات */
+
 .enter .chips .chip{animation:lup .45s var(--pop) backwards}
 .enter .chips .chip:nth-child(2){animation-delay:0.04s}.enter .chips .chip:nth-child(3){animation-delay:0.08s}.enter .chips .chip:nth-child(4){animation-delay:0.12s}.enter .chips .chip:nth-child(5){animation-delay:0.16s}.enter .chips .chip:nth-child(6){animation-delay:0.20s}.enter .chips .chip:nth-child(7){animation-delay:0.24s}.enter .chips .chip:nth-child(8){animation-delay:0.28s}.enter .chips .chip:nth-child(9){animation-delay:0.32s}.enter .chips .chip:nth-child(10){animation-delay:0.36s}.enter .chips .chip:nth-child(11){animation-delay:0.40s}.enter .chips .chip:nth-child(12){animation-delay:0.44s}
 .enter .catgrid .cat{animation:lrv .6s var(--pop) backwards}
 .enter .catgrid .cat:nth-child(2){animation-delay:0.03s}.enter .catgrid .cat:nth-child(3){animation-delay:0.06s}.enter .catgrid .cat:nth-child(4){animation-delay:0.09s}.enter .catgrid .cat:nth-child(5){animation-delay:0.12s}.enter .catgrid .cat:nth-child(6){animation-delay:0.15s}.enter .catgrid .cat:nth-child(7){animation-delay:0.18s}.enter .catgrid .cat:nth-child(8){animation-delay:0.21s}.enter .catgrid .cat:nth-child(9){animation-delay:0.24s}.enter .catgrid .cat:nth-child(10){animation-delay:0.27s}.enter .catgrid .cat:nth-child(11){animation-delay:0.30s}.enter .catgrid .cat:nth-child(12){animation-delay:0.33s}.enter .catgrid .cat:nth-child(13){animation-delay:0.36s}.enter .catgrid .cat:nth-child(14){animation-delay:0.39s}.enter .catgrid .cat:nth-child(15){animation-delay:0.42s}.enter .catgrid .cat:nth-child(16){animation-delay:0.45s}.enter .catgrid .cat:nth-child(17){animation-delay:0.48s}.enter .catgrid .cat:nth-child(18){animation-delay:0.51s}.enter .catgrid .cat:nth-child(19){animation-delay:0.54s}.enter .catgrid .cat:nth-child(20){animation-delay:0.57s}.enter .catgrid .cat:nth-child(21){animation-delay:0.60s}.enter .catgrid .cat:nth-child(22){animation-delay:0.63s}.enter .catgrid .cat:nth-child(23){animation-delay:0.66s}.enter .catgrid .cat:nth-child(24){animation-delay:0.69s}.enter .catgrid .cat:nth-child(25){animation-delay:0.72s}.enter .catgrid .cat:nth-child(26){animation-delay:0.75s}.enter .catgrid .cat:nth-child(27){animation-delay:0.78s}.enter .catgrid .cat:nth-child(28){animation-delay:0.81s}.enter .catgrid .cat:nth-child(29){animation-delay:0.84s}.enter .catgrid .cat:nth-child(30){animation-delay:0.87s}
 .cat .cimg{transition:transform .25s var(--pop)}.cat:hover:not(:disabled) .cimg{transform:scale(1.06) rotate(-1.5deg)}
-/* اللوحة */
+
 .enter .brow{animation:lup .55s var(--pop) backwards}
 .enter .brow:nth-child(2){animation-delay:0.08s}.enter .brow:nth-child(3){animation-delay:0.16s}.enter .brow:nth-child(4){animation-delay:0.24s}.enter .brow:nth-child(5){animation-delay:0.32s}.enter .brow:nth-child(6){animation-delay:0.40s}
 .enter .brow .tile{animation:lpop .5s var(--pop) backwards .2s}
@@ -762,11 +759,11 @@ dialog[open]::backdrop{animation:lfade .25s ease}
 .enter .score .tm,.enter .sbar .lb li{animation:lup .5s var(--pop) backwards}
 .enter .score .tm:last-child{animation-delay:.12s}
 .enter .sbar .lb li:nth-child(2){animation-delay:0.05s}.enter .sbar .lb li:nth-child(3){animation-delay:0.10s}.enter .sbar .lb li:nth-child(4){animation-delay:0.15s}.enter .sbar .lb li:nth-child(5){animation-delay:0.20s}.enter .sbar .lb li:nth-child(6){animation-delay:0.25s}.enter .sbar .lb li:nth-child(7){animation-delay:0.30s}.enter .sbar .lb li:nth-child(8){animation-delay:0.35s}.enter .sbar .lb li:nth-child(9){animation-delay:0.40s}.enter .sbar .lb li:nth-child(10){animation-delay:0.45s}
-/* السؤال */
+
 .enter .ladder .clue:not(.flip){animation:lup .5s var(--pop) backwards}
 .enter .ladder .clue:not(.flip):nth-child(2){animation-delay:0.07s}.enter .ladder .clue:not(.flip):nth-child(3){animation-delay:0.14s}.enter .ladder .clue:not(.flip):nth-child(4){animation-delay:0.21s}.enter .ladder .clue:not(.flip):nth-child(5){animation-delay:0.28s}
 .enter .qcat{animation:lpop .55s var(--pop) backwards}
-/* القرعة والنهاية */
+
 .enter .lb.rank li{animation:lup .5s var(--pop) backwards}
 .enter .lb.rank li:nth-child(2){animation-delay:0.06s}.enter .lb.rank li:nth-child(3){animation-delay:0.12s}.enter .lb.rank li:nth-child(4){animation-delay:0.18s}.enter .lb.rank li:nth-child(5){animation-delay:0.24s}.enter .lb.rank li:nth-child(6){animation-delay:0.30s}.enter .lb.rank li:nth-child(7){animation-delay:0.36s}.enter .lb.rank li:nth-child(8){animation-delay:0.42s}.enter .lb.rank li:nth-child(9){animation-delay:0.48s}.enter .lb.rank li:nth-child(10){animation-delay:0.54s}
 .end{position:relative;isolation:isolate}
@@ -774,7 +771,7 @@ dialog[open]::backdrop{animation:lfade .25s ease}
 @keyframes ltrophy{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-14px) rotate(4deg) scale(1.06)}}
 .enter .rev li{animation:lup .45s var(--pop) backwards}
 .enter .rev li:nth-child(2){animation-delay:0.04s}.enter .rev li:nth-child(3){animation-delay:0.08s}.enter .rev li:nth-child(4){animation-delay:0.12s}.enter .rev li:nth-child(5){animation-delay:0.16s}.enter .rev li:nth-child(6){animation-delay:0.20s}.enter .rev li:nth-child(7){animation-delay:0.24s}.enter .rev li:nth-child(8){animation-delay:0.28s}.enter .rev li:nth-child(9){animation-delay:0.32s}.enter .rev li:nth-child(10){animation-delay:0.36s}.enter .rev li:nth-child(11){animation-delay:0.40s}.enter .rev li:nth-child(12){animation-delay:0.44s}.enter .rev li:nth-child(13){animation-delay:0.48s}.enter .rev li:nth-child(14){animation-delay:0.52s}.enter .rev li:nth-child(15){animation-delay:0.56s}.enter .rev li:nth-child(16){animation-delay:0.60s}
-/* صفحة اللاعب */
+
 .pbig{animation:lpb 3s ease-in-out infinite alternate}
 @keyframes lpb{from{transform:translateY(6px)}to{transform:translateY(-8px)}}
 .phead .logo{animation:lfloat 5s ease-in-out infinite alternate}
@@ -782,13 +779,13 @@ dialog[open]::backdrop{animation:lfade .25s ease}
 @keyframes lbz{0%,100%{box-shadow:0 6px 0 var(--ink),0 0 0 0 #fdd341b3}50%{box-shadow:0 6px 0 var(--ink),0 0 0 14px #fdd34100}}
 .buzzbtn.mine:disabled{animation:lbeat 1s ease-in-out infinite}
 .buzzline{animation:lpop .45s var(--pop)}
-/* الترويسة */
+
 .top .btn{transition:transform .15s var(--pop),box-shadow .15s,filter .15s}
 @media(prefers-reduced-motion:reduce){*::after{animation:none!important;transition:none!important}}
 
-/* ───── Beta 3.5: نمط الهوم على صفحات اللعب ───── */
+
 :root{--glass:linear-gradient(160deg,#2a1466c7,#1c0d4abd);--gline:#ffffff38;--gshadow:inset 0 1px 0 #ffffff40,0 18px 40px -18px #12063a;--soft-sh:0 5px 0 #1c0d4a66}
-/* الإعداد */
+
 #homeForm.card{background:var(--glass);border:1.5px solid var(--gline);box-shadow:var(--gshadow);color:#fff;-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5)}
 #homeForm .seghd{color:#fff;font-family:var(--head);font-size:17px;display:flex;align-items:center;gap:8px}
 #homeForm .seghd::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,#ffffff00,#ffffff40)}
@@ -799,7 +796,7 @@ dialog[open]::backdrop{animation:lfade .25s ease}
 .vs{background:var(--sun);color:var(--ink);border:var(--bw) solid var(--ink);animation:lvs 2.4s ease-in-out infinite}
 @keyframes lvs{0%,100%{transform:rotate(-8deg) scale(1)}50%{transform:rotate(6deg) scale(1.12)}}
 .hpbox{background:#ffffff14;border:1.5px solid var(--gline);border-radius:var(--rc);color:#fff}.hpbox p{color:#efe8ff}
-/* الفئات */
+
 .chips .chip,[data-world].chip{background:#1c0d4a8c;border:1.5px solid var(--gline);transition:transform .18s var(--pop),background .18s}
 .chips .chip:hover,[data-world].chip:hover{transform:translateY(-2px);background:#1c0d4acc}
 .chips .chip.on,[data-world].chip.on{border-color:#fff;box-shadow:0 0 22px -4px #fff}
@@ -808,14 +805,14 @@ dialog[open]::backdrop{animation:lfade .25s ease}
 .cat .cimg{border:0}
 .cat.on{background:#fff;box-shadow:0 0 0 4px var(--sun),0 0 30px -2px var(--sun)}
 .dock>div{background:linear-gradient(160deg,#2a1466f2,#1c0d4af2);border:1.5px solid var(--gline);box-shadow:var(--gshadow);color:#fff;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
-/* النتيجة */
+
 .tm{border:0;box-shadow:var(--soft-sh);position:relative;overflow:hidden}
 .tm::after{content:"";position:absolute;inset:0;background:radial-gradient(#ffffff40 2px,transparent 2.5px) 0 0/22px 22px;opacity:.55;pointer-events:none}
 .tm>*{position:relative;z-index:1}
 .turnline span{border:0;box-shadow:var(--soft-sh);animation:lbeat 1.8s ease-in-out infinite}
 .lb li{border:0;box-shadow:0 3px 0 #1c0d4a66}
 .lb li.jg{box-shadow:0 0 0 3px #fff,0 0 22px -2px var(--sun)}
-/* اللوحة */
+
 .card:has(>.brow){background:var(--glass);border:1.5px solid var(--gline);box-shadow:var(--gshadow);color:#fff;-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5)}
 .card:has(>.brow) .brow{padding:10px 0}
 .card:has(>.brow) .brow+.brow{border-top:1.5px solid #ffffff1f}
@@ -826,7 +823,7 @@ button.tile{position:relative;overflow:hidden}
 button.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#ffffff8c 50%,transparent 70%);transform:translateX(130%);transition:transform .5s ease;pointer-events:none}
 button.tile:hover:not(:disabled)::after{transform:translateX(-130%)}
 button.tile:hover:not(:disabled){transform:translateY(-4px) rotate(-2deg);box-shadow:0 8px 0 var(--ink)}
-/* السؤال */
+
 .qcat{background:var(--glass);border:1.5px solid var(--gline);box-shadow:var(--gshadow);border-radius:var(--rc);padding:6px 18px}
 .clue{border:0;box-shadow:var(--soft-sh)}
 .clue .pt{box-shadow:inset 0 -3px 0 #0000001f}
@@ -849,19 +846,19 @@ button.tile:hover:not(:disabled){transform:translateY(-4px) rotate(-2deg);box-sh
 .jrow .yes,.jrow .no{transition:transform .15s var(--pop),box-shadow .15s}
 .jrow .yes:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 7px 0 var(--ink)}
 .panel.live .ctl{background:linear-gradient(160deg,#2a1466f5,#1c0d4af5);border:1.5px solid var(--gline)}
-/* القرعة والنهاية */
+
 .die{border:0;box-shadow:var(--soft-sh)}
 .die.win{outline:0;box-shadow:0 0 0 5px #fff,0 0 0 9px var(--sun),0 0 50px 0 var(--sun)}
 .dval{border:0;box-shadow:var(--soft-sh)}
 .end h1{background:linear-gradient(100deg,#fff 38%,var(--sun) 50%,#fff 62%) 0 0/260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:lshim 3.5s linear infinite}
 .review{background:var(--glass);border:1.5px solid var(--gline);box-shadow:var(--gshadow);border-radius:var(--rk);padding:16px;color:#fff}
 .rev li{border:0;color:var(--ink);box-shadow:0 3px 0 #1c0d4a66;transition:transform .2s var(--pop)}.rev li:hover{transform:translateY(-3px)}
-/* النوافذ والقوائم */
+
 dialog{border:0;box-shadow:0 0 0 1.5px #ffffff66,0 30px 70px -20px #12063a}
 dialog::backdrop{background:#1c0d4ad9;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .menu .pop{border:0;box-shadow:0 0 0 1.5px #ffffff66,0 24px 50px -18px #12063a;animation:lup .25s var(--pop)}
 #toast{background:linear-gradient(160deg,#2a1466f5,#1c0d4af5);border:1.5px solid var(--gline);box-shadow:var(--gshadow)}
-/* صفحة اللاعب */
+
 .buzzline{border:0;box-shadow:0 0 0 3px #fff,0 0 30px -2px var(--sun)}
 .join{background:var(--glass);border:1.5px solid var(--gline);box-shadow:var(--gshadow);border-radius:var(--rk);padding:22px;color:#fff}.join p{color:#efe8ff}
 .lprice{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:920px;margin:auto;width:100%}
@@ -870,13 +867,13 @@ dialog::backdrop{background:#1c0d4ad9;-webkit-backdrop-filter:blur(10px);backdro
 .lpnote{text-align:center;color:var(--soft);font-size:14px;margin:0}.lpnote a,.llinks a{color:#fff}
 .llinks{display:flex;gap:6px 18px;justify-content:center;flex-wrap:wrap;font-size:14px;margin-bottom:6px}
 @media(max-width:700px){.lprice{grid-template-columns:1fr 1fr}}
-/* Beta 3.8: تكبير على الشاشات الكبيرة */
+
 @media(min-width:1700px) and (min-height:900px){body{--z:1.3;zoom:1.3;min-height:calc(100vh/1.3)}}
 @media(min-width:2400px) and (min-height:1300px){body{--z:1.8;zoom:1.8;min-height:calc(100vh/1.8)}}
 @media(min-width:3400px) and (min-height:1900px){body{--z:2.6;zoom:2.6;min-height:calc(100vh/2.6)}}
-/* Beta 3.12 */
+
 .freeb{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:center;text-align:center;margin:14px auto 0;font-weight:600}
-/* Beta 3.10 */
+
 .btn.none{background:#fff;color:var(--ink);min-height:50px;font-size:17px}
 .btn.none.arm{background:#e0244f;color:#fff;animation:armp .7s ease-in-out infinite alternate}
 @keyframes armp{to{box-shadow:0 4px 0 var(--ink),0 0 0 5px #ff9db3}}
@@ -886,6 +883,40 @@ dialog::backdrop{background:#1c0d4ad9;-webkit-backdrop-filter:blur(10px);backdro
 .jtop .bzhost{margin:0}
 .jp.fin{position:sticky;bottom:8px;z-index:6}
 @media(max-height:480px){.jtop,.jp.fin{position:static}}
+
+
+html{overflow-x:hidden}body{overflow-x:clip}
+
+@media(min-width:821px){
+  body.player:has(.jtop) .clue,body.player:has(.buzzbar) .clue{min-height:clamp(42px,min(7vw,7vh),110px);grid-template-columns:clamp(56px,min(8vw,8vh),120px) 1fr;padding-block:clamp(4px,.8vh,14px)}
+  body.player:has(.jtop) .clue .tx,body.player:has(.buzzbar) .clue .tx{font-size:clamp(18px,min(3.2vw,3.6vh),50px)}
+  body.player:has(.jtop) .clue .pt,body.player:has(.buzzbar) .clue .pt{font-size:clamp(22px,min(4vw,4.2vh),60px)}
+  body.player:has(.jtop) .pot,body.player:has(.buzzbar) .pot{width:clamp(72px,min(11vw,11.5vh),150px)}
+  body.player:has(.jtop) .pot b,body.player:has(.buzzbar) .pot b{font-size:clamp(32px,min(6vw,6vh),78px)}
+  body.player:has(.jtop) .ladder,body.player:has(.buzzbar) .ladder{gap:clamp(5px,1vh,14px)}
+  body.player:has(.jtop) .pcat,body.player:has(.buzzbar) .pcat{margin-bottom:clamp(4px,1vh,18px)}
+  body.player:has(.jtop) .pcat .qcat,body.player:has(.buzzbar) .pcat .qcat{font-size:clamp(16px,min(2.8vw,3vh),34px)}
+  .jtop{margin:4px 0 8px}.jtop .secret{padding-block:clamp(6px,1vh,14px)}.jtop .secret h2{font-size:clamp(24px,min(5vw,4.6vh),44px)}
+}
+
+body.landing .wrap,body.landing .land{padding-bottom:0}
+.lfooter{position:relative;isolation:isolate;margin-top:8px;padding:clamp(28px,4vw,46px) 0 18px;color:#e7dcff;font-size:15px}
+.lfooter::before{content:"";position:absolute;inset:0 -100vmax;z-index:-1;background:#170a40;border-top:1.5px solid #ffffff2e}
+.lfgrid{display:grid;grid-template-columns:1.5fr 1fr 1.2fr 1fr;gap:26px 30px;align-items:start}
+.lfooter h3{font-size:16px;color:var(--sun);margin:0 0 10px}
+.lfname{display:block;font-family:var(--head);font-weight:800;font-size:24px;color:#fff;margin-bottom:6px}
+.lfb p{margin:0;max-width:320px;line-height:1.7}
+.lfc{display:grid;gap:8px;justify-items:start;align-content:start}.lfc h3{margin-bottom:2px}
+.lfooter a{color:#fff;text-decoration:none}.lfooter a:hover{color:var(--sun);text-decoration:underline}
+.lfmail{font-weight:600;overflow-wrap:anywhere}
+.lsoc{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.lsoc a{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#ffffff1a;border:1.5px solid #ffffff33;transition:background .15s,transform .15s}
+.lsoc a:hover{background:var(--sun);color:var(--ink);transform:translateY(-2px)}
+.lsoc svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lfooter .seal{margin:0;text-align:start}.lfooter .sealbox{width:130px}.lfooter .seal p{font-size:12.5px;line-height:1.6}
+.lfbar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;margin-top:26px;padding-top:14px;border-top:1px solid #ffffff24;font-size:13px;color:var(--soft)}
+@media(max-width:900px){.lfgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.lfgrid{grid-template-columns:1fr;text-align:center;gap:22px}.lfb p{margin:auto}.lfc{justify-items:center}.lsoc{justify-content:center}.lfooter .seal{text-align:center}.lfooter .sealbox{margin:auto}.lfbar{justify-content:center;text-align:center}}
 </style>
 </head>
 <body>
@@ -909,7 +940,7 @@ dialog::backdrop{background:#1c0d4ad9;-webkit-backdrop-filter:blur(10px);backdro
         <button data-m="new">مباراة جديدة</button>
         <button data-m="stats">نتائج الاختبار والتصدير</button>
         <button data-m="screen">مساعدة شاشة اللاعبين</button>
-        <small>خمس تلميحات · Beta 3.13</small>
+        <small>خمس تلميحات · الإصدار 3.15</small>
       </div>
     </details>
   </div>

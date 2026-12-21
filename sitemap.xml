@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://fiveclues.net/</loc></url>
-  <url><loc>https://fiveclues.net/pricing</loc></url>
-  <url><loc>https://fiveclues.net/terms</loc></url>
-  <url><loc>https://fiveclues.net/privacy</loc></url>
-  <url><loc>https://fiveclues.net/refund</loc></url>
+  <url><loc>https://fiveclues.net/</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://fiveclues.net/about</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://fiveclues.net/pricing</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://fiveclues.net/terms</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://fiveclues.net/privacy</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://fiveclues.net/refund</loc><lastmod>2026-12-21</lastmod></url>
 </urlset>
