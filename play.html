@@ -883,6 +883,14 @@ dialog::backdrop{background:#1c0d4ad9;-webkit-backdrop-filter:blur(10px);backdro
 @media(min-width:2400px) and (min-height:1300px){body{--z:1.8;zoom:1.8;min-height:calc(100vh/1.8)}}
 @media(min-width:3400px) and (min-height:1900px){body{--z:2.6;zoom:2.6;min-height:calc(100vh/2.6)}}
 
+.qm{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+.qm button{font:inherit;cursor:pointer;border:var(--bw) solid var(--ink);background:#1c0d4a8c;color:#fff;border-radius:var(--rc,16px);padding:10px 8px;text-align:center;line-height:1.35;transition:transform .15s,background .15s}
+.qm button b{display:block;font-weight:800;font-size:clamp(15px,2.2vw,19px)}.qm button small{display:block;font-size:13px;opacity:.92}
+.qm button i{font-style:normal;display:inline-block;margin-top:4px;font-size:12px;font-weight:800;background:#ffffff2e;border-radius:99px;padding:1px 10px}
+.qm button.on{background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--ink);transform:translateY(-2px)}
+.qm button.on small{color:var(--mut);opacity:1}.qm button.on i{background:var(--sun);color:var(--ink)}
+@media (min-width:820px){.qm{max-width:640px}}
+
 .freeb{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:center;text-align:center;margin:14px auto 0;font-weight:600}
 
 .btn.none{background:#fff;color:var(--ink);min-height:50px;font-size:17px}
