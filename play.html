@@ -112,7 +112,9 @@ input[type=text],input[type=password],select,textarea{background:#fff;color:var(
 
 
 .pagehead{display:flex;align-items:center;gap:12px;margin-bottom:14px}.pagehead h2{text-shadow:0 3px 0 var(--ink)}
-.chips{display:flex;gap:8px;overflow:auto;padding:4px 2px 12px;scrollbar-width:none}
+.chips{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:4px 2px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 34px),transparent)}
+.chips::-webkit-scrollbar{display:none}.chips .chip{flex:none}.chips::after{content:"";flex:none;width:26px}
+@media (min-width:820px){.chips{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none;touch-action:auto}.chips::after{display:none}}
 .chip{white-space:nowrap;cursor:pointer;border:var(--bw) solid var(--ink);background:#ffffff26;color:#fff;border-radius:99px;padding:6px 14px;font-weight:700;transition:.15s}
 .chip.on{background:#fff;color:var(--ink);box-shadow:0 3px 0 var(--ink)}
 .catgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
