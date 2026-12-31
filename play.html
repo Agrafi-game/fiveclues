@@ -112,6 +112,18 @@ input[type=text],input[type=password],select,textarea{background:#fff;color:var(
 
 
 .pagehead{display:flex;align-items:center;gap:12px;margin-bottom:14px}.pagehead h2{text-shadow:0 3px 0 var(--ink)}
+dialog.ny{position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:radial-gradient(circle at 50% 40%,rgba(124,58,237,.97),rgba(28,11,79,.98));color:#fff;display:none;place-items:center;overflow:hidden;z-index:99999;text-align:center}
+dialog.ny[open]{display:grid}dialog.ny::backdrop{background:transparent}
+.nyn{font-size:min(46vw,46vh);font-weight:800;line-height:1;color:#ffd23f;text-shadow:0 8px 0 rgba(0,0,0,.25);animation:nyp .9s ease-out both}
+@keyframes nyp{0%{transform:scale(1.7);opacity:0}25%{transform:scale(1);opacity:1}100%{transform:scale(.9);opacity:.85}}
+.nyt{display:grid;gap:10px;padding:20px;position:relative;animation:nyq .7s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes nyq{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+.nyt b{font-size:min(30vw,190px);line-height:1;color:#ffd23f;text-shadow:0 8px 0 rgba(0,0,0,.25)}
+.nyt span{font-size:min(9vw,56px);font-weight:800;direction:ltr}.nyt em{font-style:normal;font-size:min(5.5vw,28px);font-weight:700}.nyt small{opacity:.7;margin-top:14px;font-size:15px}
+.nyg{display:block;margin-top:10px;padding:12px 18px;border-radius:16px;background:#ffd23f;color:#1c0b4f;font-size:min(5.6vw,26px);font-weight:800}
+.nyfw{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9990}
+.nyc{position:absolute;top:-12vh;font-size:30px;font-style:normal;animation:nyf linear infinite}
+@keyframes nyf{to{transform:translateY(130vh) rotate(540deg)}}
 .chips{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:4px 2px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 34px),transparent)}
 .chips::-webkit-scrollbar{display:none}.chips .chip{flex:none}.chips::after{content:"";flex:none;width:26px}
 @media (min-width:820px){.chips{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none;touch-action:auto}.chips::after{display:none}}
